@@ -1,0 +1,168 @@
+<section class="tab" data-tab="memory" style="--c:var(--acc)">
+  <div class="sec-head"><span class="chip-l">How Java works inside</span><h2>Stack &amp; heap</h2></div>
+  <p class="apnote ap"><b>Supports every AP unit:</b> references, aliasing, <code>null</code> and <code>==</code> vs <code>equals</code> show up across the exam.</p>
+  <div class="def">
+    <div class="dl">Definition</div>
+    <p class="formal blur">While a Java program runs, the JVM keeps <b>local variables and parameters</b> on the <b>stack</b>, in one frame per method call, and keeps every <b>object</b> on the <b>heap</b>, a shared area cleaned up by the garbage collector. A variable of a class type stores a <b>reference</b> (the object's address), never the object itself, and Java always passes arguments <b>by value</b>.</p>
+    <div class="dl">In plain words</div>
+    <p class="plain blur">The heap is a warehouse of objects. The stack is a notepad of variables. For a primitive, the notepad holds the value; for an object, it only holds the shelf number.</p>
+    <div class="kw"><code>stack frame</code><code>heap</code><code>reference</code><code>null</code><code>aliasing</code><code>pass-by-value</code><code>==</code><code>.equals()</code><code>garbage collection</code></div>
+    <p class="hint-r">Recall mode is on. Say the definition, then click the blurred text to check.</p>
+  </div>
+  <div class="road">
+    <div class="goals"><h4>By the end you can</h4><ul><li>Draw memory for any short snippet</li><li>Explain aliasing and <code>NullPointerException</code></li><li>Explain why Java is always pass-by-value, even for objects</li><li>Choose correctly between <code>==</code> and <code>.equals()</code></li><li>Say when an object can be garbage collected</li></ul></div>
+    <div class="steps"><span class="time">About 15 minutes</span></div>
+  </div>
+
+  <div class="lvl" id="memory-l1"><span class="n">1</span><div><h3>Basics: values vs references</h3><p>Step through memory line by line</p></div></div>
+  <div class="grid2">
+    <div class="card"><h5>Primitives hold values</h5><p>The 8 primitive types (<code>int</code>, <code>double</code>, <code>boolean</code>, <code>char</code>, <code>long</code>, <code>float</code>, <code>short</code>, <code>byte</code>) store the actual value in the variable. Copying copies the value.</p></div>
+    <div class="card"><h5>Everything else holds a reference</h5><p>Objects, Strings and arrays live on the heap. The variable holds the address. Copying the variable copies the <b>address</b>, so both names lead to the same object.</p></div>
+  </div>
+  <p class="lead">Press <b>Next</b> and watch memory change. Arrows show where each reference points.</p>
+  <div id="stepMem"></div>
+
+  <div class="lvl" id="memory-l2"><span class="n">2</span><div><h3>Going deeper: passing objects to methods</h3><p>Java is always pass-by-value. The value just happens to be an address.</p></div></div>
+  <p class="lead">Each method call gets its own stack frame. Watch what happens to the parameter <code>d</code>.</p>
+  <div id="stepPass"></div>
+  <div class="grid2">
+<script type="text/x-java" data-title="Primitives: the method gets a copy" data-out="5">
+static void addOne(int n) {
+    n++;           // changes the copy only
+}
+int x = 5;
+addOne(x);
+print(x);
+</script>
+<script type="text/x-java" data-title="Arrays are objects: the method can change contents" data-out="0">
+static void reset(int[] arr) {
+    arr[0] = 0;    // follows the address
+}
+int[] a = {7, 8};
+reset(a);
+print(a[0]);
+</script>
+  </div>
+  <div class="think"><b class="t">Rule to remember</b><p>A method can <b>change the object</b> you pass it (by following the address), but it can never make <b>your variable</b> point somewhere else. That's why a <code>swap(Dog a, Dog b)</code> method can't swap the caller's variables.</p></div>
+  <h4 class="sub">Strings: <code>==</code> vs <code>.equals()</code></h4>
+<script type="text/x-java" data-title="Same text, different objects" data-out="true
+false
+true">
+String s1 = "hi";
+String s2 = "hi";
+String s3 = new String("hi");
+
+print(s1 == s2);        // literals share one object in the "string pool"
+print(s1 == s3);        // new always builds a new object: different address
+print(s1.equals(s3));   // compares the characters: what you almost always want
+</script>
+  <p>For your own classes, <code>equals()</code> compares addresses (just like <code>==</code>) until you override it to compare fields.</p>
+
+  <div class="lvl" id="memory-l3"><span class="n">3</span><div><h3>Under the hood: the JVM's memory areas</h3><p>Threads, the garbage collector and the two famous errors</p></div></div>
+  <div class="scroll-x"><table class="cmp">
+    <tr><th>Area</th><th>Holds</th><th>Lifetime</th></tr>
+    <tr><td><b>Stack</b> (one per thread)</td><td>A frame per method call: parameters, local variables, where to return</td><td>A frame is pushed when a method is called and popped when it returns</td></tr>
+    <tr><td><b>Heap</b> (shared)</td><td>Every object and array</td><td>Until no reference can reach it; then the garbage collector reclaims it</td></tr>
+    <tr><td><b>Class data</b> (metaspace)</td><td>Loaded class definitions and method bytecode; static variables live with the class</td><td>As long as the class is loaded, usually the whole program</td></tr>
+  </table></div>
+  <div class="grid2">
+    <div class="card"><h5>How garbage collection decides</h5><p>The collector starts from <b>roots</b> (local variables on every stack, static fields) and follows every reference. Anything it can't reach is garbage, even two objects that point at each other. You can't force it to run; Java decides when.</p></div>
+    <div class="card"><h5>The two famous crashes</h5><ul><li><code>StackOverflowError</code>: too many frames, usually recursion with no base case.</li><li><code>OutOfMemoryError</code>: the heap is full of objects that are still reachable.</li></ul></div>
+  </div>
+<script type="text/x-java" data-title="Recursion with no base case" data-out="Exception in thread &quot;main&quot; java.lang.StackOverflowError" data-err>
+static int countDown(int n) {
+    return countDown(n - 1);   // every call pushes a new frame, forever
+}
+</script>
+  <!--more-->
+  <div class="lvl" id="memory-m"><span class="n">+</span><div><h3>Master it: more examples and practice</h3><p>Quick reference, worked examples, common fixes and extra problems</p></div></div>
+  <h4 class="sub">What gets copied?</h4>
+  <div class="scroll-x"><table class="cmp">
+<tr><th>You write</th><th>Copied</th><th>Can a change through the copy affect the original?</th></tr>
+<tr><td><code>int b = a;</code></td><td>the number</td><td>No</td></tr>
+<tr><td><code>int[] b = a;</code></td><td>the reference</td><td>Yes: <code>b[0] = 9;</code> is seen through <code>a</code></td></tr>
+<tr><td><code>b = new int[3];</code> afterwards</td><td>a new reference</td><td>No: <code>b</code> now points somewhere else</td></tr>
+</table></div>
+  <h4 class="sub">Worked examples</h4>
+  <p class="lead">Cover the output box, predict it, then check.</p>
+<script type="text/x-java" data-title="Changing the object versus re-pointing the variable" data-out="99">
+public static void change(int[] data) {
+    data[0] = 99;
+    data = new int[2];
+    data[0] = 5;
+}
+// in main:
+int[] nums = {1, 2};
+change(nums);
+System.out.println(nums[0]);
+</script>
+  <p class="lead">data[0] = 99 reaches the shared array. After data = new int[2], the parameter points to a different array that disappears when the method ends.</p>
+  <h4 class="sub">Common mistakes and their fixes</h4>
+  <div class="grid2" style="margin-top:0">
+<div><script type="text/x-java" data-title="Mistake" data-tone="bad">
+int[] copy = original;              // same array
+</script></div>
+<div><script type="text/x-java" data-title="Fix" data-tone="good">
+int[] copy = new int[original.length];
+for (int i = 0; i < original.length; i++) {
+    copy[i] = original[i];
+}
+</script></div>
+  </div>
+  <p class="lead">To get an independent copy you must create a new array and copy each element.</p>
+  <h4 class="sub">Extra practice problems</h4>
+  <div class="prac">
+    <div class="pq"><h5>Swap inside an array <span class="diff m">Medium</span></h5><p>Write <code>public static void swap(int[] a, int i, int j)</code> that exchanges two elements. Why does this work when swapping two int parameters would not?</p>
+      <details><summary>Hint</summary><p>The method receives a reference to the caller's array.</p></details>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static void swap(int[] a, int i, int j) {
+    int temp = a[i];
+    a[i] = a[j];
+    a[j] = temp;
+}
+</script></details></div>
+  </div>
+<!--/more-->
+  <h4 class="sub">Exam traps</h4>
+  <ul class="traps">
+    <li><code>b = a</code> for objects makes <b>two names for one object</b>, not a copy.</li>
+    <li>Calling a method on <code>null</code> throws <code>NullPointerException</code>.</li>
+    <li>Compare Strings with <code>.equals()</code>, never <code>==</code>.</li>
+    <li>Local variables have no default value: using one before assigning it is a compile error.</li>
+    <li>An object with no remaining references is <b>eligible</b> for garbage collection; it isn't destroyed immediately.</li>
+  </ul>
+  <div class="lvl" id="memory-p"><span class="n">✎</span><div><h3>Practice problems</h3><p>Write the code on paper or in an editor first, then open the solution</p></div></div>
+  <div class="prac">
+    <div class="pq"><h5>1. Aliases <span class="diff e">Easy</span></h5><p>What is printed?</p>
+<script type="text/x-java">
+Dog a = new Dog("Rex", 3);
+Dog b = a;
+Dog c = new Dog("Rex", 3);
+b.setName("Max");
+System.out.println(a.getName() + " " + c.getName() + " " + (a == b) + " " + (a == c));
+</script>
+      <details><summary>Solution</summary><p><code>a</code> and <code>b</code> share one Dog, so its name is now Max. <code>c</code> is a separate Dog. Output: <b>Max Rex true false</b>.</p></details></div>
+    <div class="pq"><h5>2. A swap that fails <span class="diff e">Easy</span></h5><p>After calling <code>swap(x, y)</code> with <code>x = 1</code> and <code>y = 2</code>, what are x and y?</p>
+<script type="text/x-java">
+public static void swap(int a, int b) {
+    int t = a;
+    a = b;
+    b = t;
+}
+</script>
+      <details><summary>Solution</summary><p>Still <b>x = 1, y = 2</b>. The method swapped its own copies, <code>a</code> and <code>b</code>, which disappear when it returns.</p></details></div>
+    <div class="pq"><h5>3. Arrays of references <span class="diff m">Medium</span></h5><p>What is printed?</p>
+<script type="text/x-java">
+Dog[] p = new Dog[2];
+p[0] = new Dog("Ace", 2);
+p[1] = p[0];
+p[1].setName("Bo");
+System.out.println(p[0].getName());
+</script>
+      <details><summary>Solution</summary><p>Both slots hold the same reference, so changing the Dog through <code>p[1]</code> is visible through <code>p[0]</code>: <b>Bo</b>.</p></details></div>
+  </div>
+  <div class="lvl" id="memory-q"><span class="n">?</span><div><h3>Check yourself</h3><p>Predict before you click</p></div></div>
+  <div class="qz" data-quiz="memory"></div>
+  <p class="hint-r" style="margin-top:14px"><b>Want a lot more practice on this unit?</b> <a href="#bank1">Open the Unit 1 question bank (79 questions, practice or exam mode)</a></p>
+</section>

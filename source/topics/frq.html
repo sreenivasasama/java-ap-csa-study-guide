@@ -1,0 +1,257 @@
+<section class="tab" data-tab="frq" style="--c:var(--acc)">
+  <div class="sec-head"><span class="chip-l">Exam prep</span><h2>FRQ lab: the four free-response questions</h2></div>
+  <p class="apnote ap"><b>How it works:</b> the free-response section has four questions, each built around one skill. Below, each type has what it tests, a fully worked sample, and a practice question with a hidden solution. All problems are original, written in the AP style.</p>
+  <div class="road">
+    <div class="goals"><h4>How to use this lab</h4><ul><li>Read the sample question and try it <b>yourself first</b>, typed in a plain editor with no autocomplete (the exam is typed in the Bluebook app)</li><li>Compare with the solution line by line, using the checklist</li><li>Then do the practice question under time: about 22 minutes</li></ul></div>
+    <div class="steps"><span class="time">One question type per session</span></div>
+  </div>
+  <h4 class="sub">The scoring checklist (use it on every answer)</h4>
+  <ul class="checklist">
+    <li>Keep the method header <b>exactly</b> as given: same name, parameters and return type.</li>
+    <li>If a question provides helper methods, or you wrote one in part (a), <b>call it</b>. Later parts are graded as if your earlier part works correctly, even if it doesn't.</li>
+    <li><b>Return</b> the answer when asked to return; don't print it.</li>
+    <li>Initialise every counter and accumulator, and handle the "none found" case the question describes.</li>
+    <li>Check loop bounds: comparing neighbours needs <code>length − 1</code>; remove backwards in an ArrayList.</li>
+    <li>Use <code>.equals</code> for Strings, and cast to <code>double</code> for averages.</li>
+    <li>In a class: <code>private</code> fields, a constructor that sets them all, and the exact method names asked for.</li>
+    <li>You may assume preconditions. Don't waste time validating input the question promises is valid.</li>
+    <li>Write <b>something</b> for every part. Answers are scored against a point rubric, so a partly right answer still earns points.</li>
+  </ul>
+
+  <div class="lvl" id="frq-1"><span class="n">1</span><div><h3>Methods and Control Structures</h3><p>Write methods with loops, ifs and String or number processing</p></div></div>
+  <div class="card"><h5>Sample question</h5><p>A <code>WordGame</code> class has static methods for analysing words.</p><p><b>(a)</b> Write <code>countDoubles(String word)</code>, which returns the number of positions where a letter is the same as the next letter. <code>countDoubles("bookkeeper")</code> returns 3 (oo, kk, ee).</p><p><b>(b)</b> Write <code>longestRun(String word)</code>, which returns the length of the longest run of one letter repeated in a row. <code>longestRun("aabbbc")</code> returns 3, <code>longestRun("abc")</code> returns 1 and <code>longestRun("")</code> returns 0.</p></div>
+  <details class="pq" style="margin-top:12px"><summary>Show the worked solution</summary>
+<script type="text/x-java" data-title="(a)">
+public static int countDoubles(String word) {
+    int count = 0;
+    for (int i = 0; i < word.length() - 1; i++) {          // - 1: we look at i + 1
+        if (word.substring(i, i + 1).equals(word.substring(i + 1, i + 2))) {
+            count++;
+        }
+    }
+    return count;
+}
+</script>
+<script type="text/x-java" data-title="(b)">
+public static int longestRun(String word) {
+    if (word.length() == 0) {
+        return 0;
+    }
+    int best = 1;
+    int run = 1;
+    for (int i = 1; i < word.length(); i++) {
+        if (word.substring(i, i + 1).equals(word.substring(i - 1, i))) {
+            run++;
+        } else {
+            run = 1;                 // a new run starts
+        }
+        if (run > best) {
+            best = run;
+        }
+    }
+    return best;
+}
+</script>
+  <p><b>Where points are usually lost:</b> going out of bounds at the last letter, comparing with <code>==</code>, forgetting to reset <code>run</code>, or forgetting the empty-String case.</p></details>
+  <div class="pq" style="margin-top:12px"><h5>Your turn <span class="diff m">22 minutes</span></h5><p><b>(a)</b> Write <code>digitSum(int n)</code> for n ≥ 0. <b>(b)</b> A number is "lucky" if its digit sum is divisible by 7. Write <code>countLucky(int lo, int hi)</code>, which returns how many numbers from lo to hi inclusive are lucky. You must use <code>digitSum</code>.</p>
+    <details><summary>Solution</summary>
+<script type="text/x-java">
+public static int digitSum(int n) {
+    int sum = 0;
+    while (n > 0) {
+        sum += n % 10;
+        n /= 10;
+    }
+    return sum;
+}
+public static int countLucky(int lo, int hi) {
+    int count = 0;
+    for (int k = lo; k <= hi; k++) {
+        if (digitSum(k) % 7 == 0) {
+            count++;
+        }
+    }
+    return count;
+}
+</script></details></div>
+
+  <div class="lvl" id="frq-2"><span class="n">2</span><div><h3>Class Design</h3><p>Write a complete class from a description</p></div></div>
+  <div class="card"><h5>Sample question</h5><p>Write the complete <code>ParkingMeter</code> class. A meter is created with a maximum number of minutes. <code>addQuarters(int q)</code> adds 15 minutes per quarter, but the time never goes above the maximum. <code>tick()</code> means one minute passes: the time drops by 1, but never below 0. <code>isExpired()</code> returns true when no time is left, and <code>getMinutes()</code> returns the time left.</p>
+    <div class="scroll-x"><table class="cmp" style="margin-top:6px"><tr><th>Statement</th><th>Result</th></tr><tr><td><code>ParkingMeter m = new ParkingMeter(60);</code></td><td>0 minutes</td></tr><tr><td><code>m.isExpired()</code></td><td><code>true</code></td></tr><tr><td><code>m.addQuarters(3);</code></td><td>45 minutes</td></tr><tr><td><code>m.addQuarters(2);</code></td><td>60 minutes (capped)</td></tr><tr><td><code>m.tick();</code></td><td>59 minutes</td></tr></table></div></div>
+  <details class="pq" style="margin-top:12px"><summary>Show the worked solution</summary>
+<script type="text/x-java">
+public class ParkingMeter {
+    private int maxMinutes;
+    private int minutes;
+
+    public ParkingMeter(int max) {
+        maxMinutes = max;
+        minutes = 0;
+    }
+    public void addQuarters(int q) {
+        minutes += q * 15;
+        if (minutes > maxMinutes) {
+            minutes = maxMinutes;
+        }
+    }
+    public void tick() {
+        if (minutes > 0) {
+            minutes--;
+        }
+    }
+    public boolean isExpired() {
+        return minutes == 0;
+    }
+    public int getMinutes() {
+        return minutes;
+    }
+}
+</script>
+  <p><b>Where points are usually lost:</b> public fields, a missing constructor or one that doesn't set every field, a wrong method name, or a missing cap or floor rule.</p></details>
+  <div class="pq" style="margin-top:12px"><h5>Your turn <span class="diff m">22 minutes</span></h5><p>Write a <code>Thermostat</code> class created with a target temperature. The current temperature starts equal to the target. <code>warmer()</code> and <code>cooler()</code> change the current temperature by 1 but keep it between 50 and 90. <code>isComfortable()</code> returns true when the current temperature is within 2 degrees of the target.</p>
+    <details><summary>Solution</summary>
+<script type="text/x-java">
+public class Thermostat {
+    private int target;
+    private int current;
+
+    public Thermostat(int t) {
+        target = t;
+        current = t;
+    }
+    public void warmer() {
+        if (current < 90) {
+            current++;
+        }
+    }
+    public void cooler() {
+        if (current > 50) {
+            current--;
+        }
+    }
+    public boolean isComfortable() {
+        return Math.abs(current - target) <= 2;
+    }
+}
+</script></details></div>
+
+  <div class="lvl" id="frq-3"><span class="n">3</span><div><h3>Data Analysis with ArrayList</h3><p>Loop over a list of objects, compute, filter and remove</p></div></div>
+  <div class="card"><h5>Sample question</h5><p>A <code>Book</code> class has <code>getTitle()</code>, <code>getYear()</code> and <code>getRating()</code> (a <code>double</code>). A <code>BookList</code> class has a field <code>private ArrayList&lt;Book&gt; books</code>.</p><p><b>(a)</b> Write <code>averageRatingSince(int year)</code>, which returns the average rating of books published in or after <code>year</code>, or 0.0 if there are none.</p><p><b>(b)</b> Write <code>removeLowRated(double min)</code>, which removes every book rated below <code>min</code> and returns how many were removed.</p></div>
+  <details class="pq" style="margin-top:12px"><summary>Show the worked solution</summary>
+<script type="text/x-java">
+public double averageRatingSince(int year) {
+    double total = 0.0;
+    int count = 0;
+    for (Book b : books) {
+        if (b.getYear() >= year) {
+            total += b.getRating();
+            count++;
+        }
+    }
+    if (count == 0) {
+        return 0.0;
+    }
+    return total / count;
+}
+
+public int removeLowRated(double min) {
+    int removed = 0;
+    for (int i = books.size() - 1; i >= 0; i--) {     // backwards: no skipped books
+        if (books.get(i).getRating() < min) {
+            books.remove(i);
+            removed++;
+        }
+    }
+    return removed;
+}
+</script>
+  <p><b>Where points are usually lost:</b> removing in a forward loop or a for-each, dividing by zero when nothing matches, or using <code>books.length</code>.</p></details>
+  <div class="pq" style="margin-top:12px"><h5>Your turn <span class="diff m">22 minutes</span></h5><p>A <code>Playlist</code> has <code>private ArrayList&lt;String&gt; songs</code>. <b>(a)</b> Write <code>removeSong(String title)</code>, which removes every copy of <code>title</code> and returns how many were removed. <b>(b)</b> Write <code>longestTitle()</code>, which returns the longest title (the first one if there's a tie), or <code>null</code> if the list is empty.</p>
+    <details><summary>Solution</summary>
+<script type="text/x-java">
+public int removeSong(String title) {
+    int count = 0;
+    for (int i = songs.size() - 1; i >= 0; i--) {
+        if (songs.get(i).equals(title)) {
+            songs.remove(i);
+            count++;
+        }
+    }
+    return count;
+}
+public String longestTitle() {
+    if (songs.size() == 0) {
+        return null;
+    }
+    String best = songs.get(0);
+    for (String s : songs) {
+        if (s.length() > best.length()) {     // > keeps the first on a tie
+            best = s;
+        }
+    }
+    return best;
+}
+</script></details></div>
+
+  <div class="lvl" id="frq-4"><span class="n">4</span><div><h3>2D Array</h3><p>Traverse rows and columns to count, find and change</p></div></div>
+  <div class="card"><h5>Sample question</h5><p>A <code>Theater</code> class has <code>private int[][] seats</code>, where 0 means empty and 1 means taken.</p><p><b>(a)</b> Write <code>emptyInRow(int r)</code>, which returns the number of empty seats in row r.</p><p><b>(b)</b> Write <code>bestRow()</code>, which returns the index of the row with the most empty seats (the smallest index if there's a tie). Use <code>emptyInRow</code>.</p><p><b>(c)</b> Write <code>findPair(int r)</code>, which returns the column c of the first pair of side-by-side empty seats in row r (seats c and c + 1), or −1 if there is none.</p></div>
+  <details class="pq" style="margin-top:12px"><summary>Show the worked solution</summary>
+<script type="text/x-java">
+public int emptyInRow(int r) {
+    int count = 0;
+    for (int c = 0; c < seats[r].length; c++) {
+        if (seats[r][c] == 0) {
+            count++;
+        }
+    }
+    return count;
+}
+
+public int bestRow() {
+    int best = 0;
+    for (int r = 1; r < seats.length; r++) {
+        if (emptyInRow(r) > emptyInRow(best)) {    // > keeps the smallest index on ties
+            best = r;
+        }
+    }
+    return best;
+}
+
+public int findPair(int r) {
+    for (int c = 0; c < seats[r].length - 1; c++) {   // - 1: we look at c + 1
+        if (seats[r][c] == 0 && seats[r][c + 1] == 0) {
+            return c;
+        }
+    }
+    return -1;
+}
+</script>
+  <p><b>Where points are usually lost:</b> mixing up <code>seats.length</code> (rows) and <code>seats[r].length</code> (columns), going out of bounds at <code>c + 1</code>, or not calling the helper.</p></details>
+  <div class="pq" style="margin-top:12px"><h5>Your turn <span class="diff m">22 minutes</span></h5><p>An image is stored as <code>private int[][] pixels</code> with brightness values from 0 to 255. <b>(a)</b> Write <code>invert()</code>, which replaces every value v with 255 − v. <b>(b)</b> Write <code>brightestColumn()</code>, which returns the index of the column with the largest total brightness.</p>
+    <details><summary>Solution</summary>
+<script type="text/x-java">
+public void invert() {
+    for (int r = 0; r < pixels.length; r++) {
+        for (int c = 0; c < pixels[r].length; c++) {
+            pixels[r][c] = 255 - pixels[r][c];
+        }
+    }
+}
+public int brightestColumn() {
+    int bestCol = 0;
+    int bestSum = -1;
+    for (int c = 0; c < pixels[0].length; c++) {
+        int sum = 0;                                  // reset for every column
+        for (int r = 0; r < pixels.length; r++) {
+            sum += pixels[r][c];
+        }
+        if (sum > bestSum) {
+            bestSum = sum;
+            bestCol = c;
+        }
+    }
+    return bestCol;
+}
+</script></details></div>
+  <div class="think"><b class="t">Marking your own answer</b><p>Run your answer against the examples in the question; if you have Java set up, actually compile it. Then go through the checklist above, ideally with a friend, parent or teacher. Explain one line you are unsure about. Explaining your own code out loud is where most of the learning happens.</p></div>
+</section>

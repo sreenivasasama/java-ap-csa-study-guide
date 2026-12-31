@@ -1,0 +1,24 @@
+<section class="tab" data-tab="bank2" style="--c:var(--pol)">
+  <div class="sec-head"><span class="chip-l">AP Unit 2 &middot; Question bank</span><h2>Unit 2 question bank</h2></div>
+  <p class="apnote ap"><b>Why this one matters:</b> Unit 2 is Selection and Iteration, 25&ndash;35% of the multiple-choice section, and it sits under every free-response question you will write. It covers boolean logic, if statements, while and for loops, nested loops and the standard loop algorithms. Tracing loops by hand on paper is the skill to build here.</p>
+  <div class="b3how">
+    <div><b>Practice mode</b><br>Each answer shows as soon as you click. Use it while you are learning a topic.</div>
+    <div><b>Exam mode</b><br>Answer the whole set first. Nothing is revealed until you press <i>Check my answers</i>.</div>
+    <div><b>Show answer</b><br>Stuck? Reveal it without guessing. It will not count as correct.</div>
+  </div>
+  <div id="b2"></div>
+  <div class="lvl"><span class="n">&#9733;</span><div><h3>Unit 2 traps worth memorising</h3><p>Where most points are lost</p></div></div>
+  <ul class="checklist">
+    <li><b>= assigns, == compares.</b> <code>if (x = 5)</code> will not compile.</li>
+    <li><b>&& before ||.</b> The order is <code>!</code>, then <code>&amp;&amp;</code>, then <code>||</code>. Add parentheses if you are not sure.</li>
+    <li><b>De Morgan.</b> <code>!(a &amp;&amp; b)</code> is <code>!a || !b</code>, and <code>!(a || b)</code> is <code>!a &amp;&amp; !b</code>. The opposite of <code>&gt;</code> is <code>&lt;=</code>.</li>
+    <li><b>Short-circuit.</b> <code>&amp;&amp;</code> stops at the first false and <code>||</code> stops at the first true. Put the safety check on the left.</li>
+    <li><b>Between and outside.</b> Inside a range uses <code>&amp;&amp;</code>. Outside a range uses <code>||</code>.</li>
+    <li><b>else if is a chain.</b> The first true test wins. Separate <code>if</code> statements are all tested.</li>
+    <li><b>Off by one.</b> <code>i &lt; n</code> from 0 runs n times. <code>i &lt;= n</code> from 1 runs n times too, and from 0 it runs n + 1 times.</li>
+    <li><b>A stray semicolon</b> after <code>for (...)</code> or <code>if (...)</code> turns the body into an empty statement.</li>
+    <li><b>Accumulators.</b> A sum starts at 0 and a product starts at 1. A flag starts false and only changes to true inside the loop.</li>
+    <li><b>Digits.</b> <code>n % 10</code> is the last digit and <code>n / 10</code> removes it.</li>
+  </ul>
+  <p class="hint-r">Unit 1 has its own bank too: open <a href="#bank1">the Unit 1 question bank</a>.</p>
+</section>

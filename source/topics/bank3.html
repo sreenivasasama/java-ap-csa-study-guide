@@ -1,0 +1,23 @@
+<section class="tab" data-tab="bank3" style="--c:var(--inh)">
+  <div class="sec-head"><span class="chip-l">AP Unit 3 &middot; Question bank</span><h2>Unit 3 question bank</h2></div>
+  <p class="apnote ap"><b>How to use it:</b> Unit 3 is Class Creation: writing classes with private data, constructors, methods, <code>static</code> and <code>this</code>. It is 10&ndash;18% of the multiple-choice section and the whole Class Design free-response question. Do a set of 10, check the explanation for every miss, then deal a new set.</p>
+  <div class="b3how">
+    <div><b>Practice mode</b><br>Each answer shows as soon as you click. Use it while you are still learning.</div>
+    <div><b>Exam mode</b><br>Choose an answer for every question. Nothing is revealed until you press <i>Check my answers</i>, like the real test.</div>
+    <div><b>Show answer</b><br>Stuck? Reveal it without guessing. It will not count as correct.</div>
+  </div>
+  <div id="b3"></div>
+  <div class="lvl"><span class="n">&#9733;</span><div><h3>Unit 3 traps worth memorising</h3><p>Most missed points in this unit</p></div></div>
+  <ul class="checklist">
+    <li><b>public instance variable.</b> Instance variables are private. Always.</li>
+    <li><b>Constructor with a return type.</b> <code>public void Pet()</code> is a method, not a constructor.</li>
+    <li><b><code>name = name;</code></b> assigns the parameter to itself. Write <code>this.name = name;</code>.</li>
+    <li><b>Primitive parameters are copies.</b> A method cannot change the caller's int.</li>
+    <li><b>Object parameters share the object.</b> Changing it through the parameter is visible to the caller, but re-pointing the parameter is not.</li>
+    <li><b>Static can't see instance.</b> A static method has no <code>this</code>, so it cannot use instance variables or call instance methods directly.</li>
+    <li><b>Ignored return value.</b> A call like <code>twice(v);</code> on its own changes nothing.</li>
+    <li><b>Every path must return.</b> Check the in-between value, usually 0 or equal.</li>
+    <li><b>Leaking references.</b> A getter that returns a private array or ArrayList lets the caller change your data.</li>
+  </ul>
+  <p class="hint-r">More topics get their own large banks next.</p>
+</section>

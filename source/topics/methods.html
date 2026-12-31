@@ -1,0 +1,241 @@
+<section class="tab" data-tab="methods" style="--c:var(--enc)">
+  <div class="sec-head"><span class="chip-l">AP Unit 1 · Topics 1.7–1.11</span><h2>Methods &amp; the Math class</h2></div>
+  <p class="apnote ap"><b>On the AP exam:</b> Unit 1. Reading method signatures, calling class methods and the <code>Math.random()</code> range formula are tested directly. Every free-response question asks you to write methods.</p>
+  <div class="def">
+    <div class="dl">Definition</div>
+    <p class="formal blur">A <b>method</b> is a named block of code that performs a task. Its <b>signature</b> is its name plus the types of its parameters. Calling a method copies each <b>argument</b> value into the matching <b>parameter</b>, runs the body, and, unless the return type is <code>void</code>, sends one value back with <code>return</code>. <b>Class (static) methods</b> are called on the class, such as <code>Math.sqrt(x)</code>; <b>instance methods</b> are called on an object, such as <code>name.length()</code>.</p>
+    <div class="dl">In plain words</div>
+    <p class="plain blur">A method is a machine with a name. You feed values into its input slots, it does its job, and it may hand one result back out.</p>
+    <div class="kw"><code>signature</code><code>parameter</code><code>argument</code><code>return type</code><code>void</code><code>static</code><code>overloading</code><code>API</code><code>Math</code><code>precondition</code></div>
+    <p class="hint-r">Recall mode is on. Say the definition, then click the blurred text to check.</p>
+  </div>
+  <div class="road">
+    <div class="goals"><h4>By the end you can</h4><ul><li>Read any method header and say how to call it</li><li>Tell parameters from arguments, and <code>void</code> from returning methods</li><li>Use <code>Math.abs</code>, <code>pow</code>, <code>sqrt</code> and <code>random</code></li><li>Write the random-range formula from memory</li><li>Explain overloading, preconditions and postconditions</li><li>Trace method calls on the call stack</li></ul></div>
+    <div class="steps"><span class="time">About 15 minutes</span></div>
+  </div>
+
+  <div class="lvl" id="methods-l1"><span class="n">1</span><div><h3>Basics: anatomy of a method</h3><p>Every word in the header means something</p></div></div>
+  <h4 class="sub">Try it: click each part of the header</h4>
+  <div class="lab">
+    <div class="anat" id="anat"></div>
+    <div class="msg" id="anatMsg"></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h5>Parameters vs arguments</h5><p><b>Parameters</b> are the variables in the header: <code>int a, int b</code>. <b>Arguments</b> are the actual values in the call: <code>average(90, 85)</code>. Java copies each argument into its parameter, matching by <b>position</b>, and the types must fit.</p></div>
+    <div class="card"><h5><code>void</code> vs returning a value</h5><p>A method that returns a value can be used inside an expression: <code>double m = average(90, 85);</code></p><p>A <code>void</code> method only does something (like printing). It has no value: <code>String s = greet("Ana");</code> won't compile.</p></div>
+  </div>
+<script type="text/x-java" data-title="Writing and calling static methods" data-out="87.5
+Hi, Ana!">
+public class Grades {
+    public static double average(int a, int b) {
+        return (a + b) / 2.0;
+    }
+    public static void greet(String name) {
+        System.out.println("Hi, " + name + "!");
+    }
+    public static void main(String[] args) {
+        double m = Grades.average(90, 85);   // inside the same class, average(90, 85) also works
+        System.out.println(m);
+        greet("Ana");
+    }
+}
+</script>
+
+  <div class="lvl" id="methods-l2"><span class="n">2</span><div><h3>Going deeper: Math, overloading and documentation</h3><p>Using libraries well</p></div></div>
+  <h4 class="sub">The Math class</h4>
+  <div class="scroll-x"><table class="cmp">
+    <tr><th>Method</th><th>Returns</th><th>Example</th></tr>
+    <tr><td><code>Math.abs(x)</code></td><td>same type as x (<code>int</code> or <code>double</code>)</td><td><code>Math.abs(-7)</code> is <code>7</code></td></tr>
+    <tr><td><code>Math.pow(base, exp)</code></td><td><code>double</code></td><td><code>Math.pow(2, 10)</code> is <code>1024.0</code></td></tr>
+    <tr><td><code>Math.sqrt(x)</code></td><td><code>double</code></td><td><code>Math.sqrt(16)</code> is <code>4.0</code></td></tr>
+    <tr><td><code>Math.random()</code></td><td><code>double</code> from 0.0 up to but <b>not including</b> 1.0</td><td><code>0.7305...</code></td></tr>
+  </table></div>
+  <h4 class="sub">Try it: build a random number in a range</h4>
+  <p class="lead">Pick a range and a formula, then roll 1,000 times. The wrong formulas are mistakes students really make.</p>
+  <div class="lab">
+    <div class="row">
+      <label class="fld">low<input id="rLo" type="number" value="1" style="width:80px"></label>
+      <label class="fld">high<input id="rHi" type="number" value="6" style="width:80px"></label>
+      <label class="fld">formula<select id="rForm"><option value="ok">Correct</option><option value="cast">Cast in the wrong place</option><option value="plus">Forgot the + 1</option></select></label>
+      <button class="btn" id="rRoll" type="button">Roll 1,000 times</button>
+    </div>
+    <div class="code nonum" id="rCode"></div>
+    <div class="hist" id="rHist"></div>
+    <div class="msg" id="rMsg"></div>
+  </div>
+  <div class="think"><b class="t">Why the formula works</b><p><code>Math.random()</code> is in [0, 1). Multiply by the number of possible values, <code>high − low + 1</code>, to get [0, count). The <code>(int)</code> cast turns that into a whole number from 0 to count − 1. Adding <code>low</code> shifts it to low to high.</p></div>
+  <h4 class="sub">Overloading: same name, different parameters</h4>
+<script type="text/x-java" data-title="Java picks the version whose parameters match the arguments">
+public static int max(int a, int b)           { return a > b ? a : b; }
+public static double max(double a, double b)  { return a > b ? a : b; }
+public static int max(int a, int b, int c)    { return max(max(a, b), c); }
+
+max(3, 7);          // calls max(int, int)
+max(2.5, 1.0);      // calls max(double, double)
+max(4, 9, 2);       // calls max(int, int, int)
+// Two methods that differ ONLY in return type are not allowed.
+</script>
+  <p><code>a &gt; b ? a : b</code> is the conditional operator: "if a &gt; b then a, otherwise b". It's not on the AP exam, but you'll see it in real code.</p>
+  <h4 class="sub">Documentation, preconditions and postconditions (topics 1.7–1.8)</h4>
+<script type="text/x-java" data-title="A documented method">
+/**
+ * Returns the letter grade for a score.
+ * Precondition: 0 <= score <= 100
+ * Postcondition: returns "A", "B", "C" or "F"
+ */
+public static String letter(int score) { ... }
+</script>
+  <div class="grid2" style="margin-top:0">
+    <div class="card"><h5>Precondition</h5><p>What must be true <b>before</b> the call. The caller promises it. On the AP exam, you may <b>assume</b> preconditions are met. Don't spend time checking them unless the question asks.</p></div>
+    <div class="card"><h5>API and libraries</h5><p>An <b>API</b> (Application Programming Interface) is the list of classes and methods you can use without seeing their code. <code>String</code> and <code>Math</code> are in <code>java.lang</code>, which is available automatically. <code>Scanner</code> and <code>ArrayList</code> need an <code>import</code>.</p></div>
+  </div>
+
+  <div class="lvl" id="methods-l3"><span class="n">3</span><div><h3>Under the hood: the call stack</h3><p>What happens when methods call methods</p></div></div>
+  <p class="lead">Each call gets its own stack frame with its own parameters and local variables. Step through and watch frames appear and disappear.</p>
+  <div id="stepCall"></div>
+  <div class="grid2">
+    <div class="card"><h5>Why separate frames matter</h5><p>Two calls to <code>square</code> each have their own <code>n</code> and <code>result</code>, so they can't interfere. This is also what makes recursion possible (see the Recursion tab).</p></div>
+    <div class="card"><h5>Static vs instance calls</h5><ul><li>Static method: <code>ClassName.method()</code>, no object needed</li><li>Instance method: <code>object.method()</code>, works on that object's data</li><li>A static method can't call an instance method of the same class directly: there's no object to call it on</li></ul></div>
+  </div>
+  <!--more-->
+  <div class="lvl" id="methods-m"><span class="n">+</span><div><h3>Master it: more examples and practice</h3><p>Quick reference, worked examples, common fixes and extra problems</p></div></div>
+  <h4 class="sub">Words the exam uses about methods</h4>
+  <div class="scroll-x"><table class="cmp">
+<tr><th>Word</th><th>Meaning</th><th>Example</th></tr>
+<tr><td><b>Signature</b></td><td>Method name plus the ordered parameter types</td><td><code>max(int, int)</code></td></tr>
+<tr><td><b>Parameter</b></td><td>The variable in the header</td><td><code>int n</code> in <code>square(int n)</code></td></tr>
+<tr><td><b>Argument</b></td><td>The value you pass in the call</td><td><code>7</code> in <code>square(7)</code></td></tr>
+<tr><td><b>Return type</b></td><td>Type of the answer; <code>void</code> means no answer</td><td><code>double</code></td></tr>
+<tr><td><b>Class (static) method</b></td><td>Called on the class name</td><td><code>Math.sqrt(9)</code></td></tr>
+<tr><td><b>Instance method</b></td><td>Called on an object</td><td><code>word.length()</code></td></tr>
+</table></div>
+  <h4 class="sub">Worked examples</h4>
+  <p class="lead">Cover the output box, predict it, then check.</p>
+<script type="text/x-java" data-title="A method call is replaced by its return value" data-out="25
+16">
+public static int square(int n) {
+    return n * n;
+}
+// in main:
+System.out.println(square(3) + square(4));
+System.out.println(square(square(2)));
+</script>
+  <p class="lead">Work from the inside out. square(2) becomes 4, then square(4) becomes 16.</p>
+<script type="text/x-java" data-title="return ends the method immediately" data-out="negative
+zero">
+public static String sign(int n) {
+    if (n > 0) {
+        return "positive";
+    }
+    if (n < 0) {
+        return "negative";
+    }
+    return "zero";
+}
+// in main:
+System.out.println(sign(-4));
+System.out.println(sign(0));
+</script>
+  <p class="lead">No else is needed: once a return runs, nothing below it runs.</p>
+<script type="text/x-java" data-title="The Math methods on the Quick Reference" data-out="8
+32.0
+7.0
+10">
+System.out.println(Math.abs(-8));
+System.out.println(Math.pow(2, 5));
+System.out.println(Math.sqrt(49));
+System.out.println((int) Math.pow(3, 2) + 1);
+</script>
+  <p class="lead">pow and sqrt always return a double, so they print with .0 unless you cast.</p>
+  <h4 class="sub">Common mistakes and their fixes</h4>
+  <div class="grid2" style="margin-top:0">
+<div><script type="text/x-java" data-title="Mistake" data-tone="bad">
+int roll = (int) Math.random() * 6 + 1;     // always 1
+</script></div>
+<div><script type="text/x-java" data-title="Fix" data-tone="good">
+int roll = (int) (Math.random() * 6) + 1;   // 1 to 6
+</script></div>
+  </div>
+  <p class="lead">The cast must cover the whole product. (int) Math.random() alone is always 0.</p>
+  <div class="grid2" style="margin-top:0">
+<div><script type="text/x-java" data-title="Mistake" data-tone="bad">
+square(5);                    // result thrown away
+</script></div>
+<div><script type="text/x-java" data-title="Fix" data-tone="good">
+int result = square(5);
+</script></div>
+  </div>
+  <p class="lead">A non-void method only hands back a value. Store it, print it or use it in an expression.</p>
+  <h4 class="sub">Extra practice problems</h4>
+  <div class="prac">
+    <div class="pq"><h5>Is it a multiple? <span class="diff e">Easy</span></h5><p>Write <code>public static boolean isMultiple(int a, int b)</code> that returns true when a is a multiple of b. If b is 0, return false.</p>
+      <details><summary>Hint</summary><p>Check for zero before using <code>%</code>.</p></details>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static boolean isMultiple(int a, int b) {
+    return b != 0 && a % b == 0;
+}
+</script></details></div>
+    <div class="pq"><h5>Distance between two points <span class="diff m">Medium</span></h5><p>Write <code>public static double distance(int x1, int y1, int x2, int y2)</code> using the Pythagorean theorem.</p>
+      <details><summary>Hint</summary><p>Use <code>Math.sqrt</code>. Squaring can be a simple multiplication.</p></details>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static double distance(int x1, int y1, int x2, int y2) {
+    int dx = x2 - x1;
+    int dy = y2 - y1;
+    return Math.sqrt(dx * dx + dy * dy);
+}
+</script></details></div>
+  </div>
+<!--/more-->
+  <h4 class="sub">Exam traps</h4>
+  <ul class="traps">
+    <li>Arguments must match the parameters in number, order and type: <code>average("90", 85)</code> won't compile.</li>
+    <li>A <code>void</code> method has no value. You can't print it or store it.</li>
+    <li><code>(int) Math.random() * 6</code> is always 0: the cast happens first and turns [0, 1) into 0.</li>
+    <li><code>Math.pow</code> and <code>Math.sqrt</code> return <code>double</code>, even for whole numbers. <code>int r = Math.sqrt(16);</code> won't compile.</li>
+    <li>Overloads must differ in their parameters. A different return type alone isn't enough.</li>
+    <li>Code after a <code>return</code> in the same block is an "unreachable statement" compile error.</li>
+  </ul>
+
+  <div class="lvl" id="methods-p"><span class="n">✎</span><div><h3>Practice problems</h3><p>Write the code on paper or in an editor first, then open the solution</p></div></div>
+  <div class="prac">
+    <div class="pq"><h5>1. isEven <span class="diff e">Easy</span></h5><p>Write <code>public static boolean isEven(int n)</code> without using an <code>if</code>.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static boolean isEven(int n) {
+    return n % 2 == 0;      // the comparison IS the boolean answer
+}
+</script></details></div>
+    <div class="pq"><h5>2. Roll a die with any number of sides <span class="diff e">Easy</span></h5><p>Write <code>public static int roll(int sides)</code> that returns a random int from 1 to <code>sides</code>.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static int roll(int sides) {
+    return (int) (Math.random() * sides) + 1;
+}
+</script></details></div>
+    <div class="pq"><h5>3. Distance between two points <span class="diff m">Medium</span></h5><p>Write <code>public static double distance(double x1, double y1, double x2, double y2)</code> using the Pythagorean theorem.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static double distance(double x1, double y1, double x2, double y2) {
+    double dx = x2 - x1;
+    double dy = y2 - y1;
+    return Math.sqrt(dx * dx + dy * dy);   // Math.pow(dx, 2) also works
+}
+</script></details></div>
+    <div class="pq"><h5>4. Trace it <span class="diff m">Medium</span></h5><p>What does <code>System.out.println(mystery(3, 5));</code> print?</p>
+<script type="text/x-java">
+public static int mystery(int a, int b) {
+    int c = helper(a) + helper(b);
+    return c - a;
+}
+public static int helper(int x) {
+    return x * 2;
+}
+</script>
+      <details><summary>Solution</summary><p><code>helper(3)</code> is 6 and <code>helper(5)</code> is 10, so <code>c</code> is 16. It returns 16 − 3 = <b>13</b>.</p></details></div>
+  </div>
+  <div class="lvl" id="methods-q"><span class="n">?</span><div><h3>Check yourself</h3><p>Predict before you click</p></div></div>
+  <div class="qz" data-quiz="methods"></div>
+  <p class="hint-r" style="margin-top:14px"><b>Want a lot more practice on this unit?</b> <a href="#bank1">Open the Unit 1 question bank (79 questions, practice or exam mode)</a></p>
+</section>

@@ -1,0 +1,248 @@
+<section class="tab" data-tab="objects" style="--c:var(--cls)">
+  <div class="sec-head"><span class="chip-l">Foundation</span><h2>Classes &amp; objects</h2></div>
+  <p class="apnote ap"><b>On the AP exam:</b> Unit 1 (using objects) and Unit 3, Class Creation (writing your own classes).</p>
+  <div class="def">
+    <div class="dl">Definition</div>
+    <p class="formal blur">A <b>class</b> is a user-defined type that bundles data (fields) together with the code that works on that data (methods). An <b>object</b> is an instance of a class: a block of memory created at run time with <code>new</code>, which has its own <b>identity</b>, its own <b>state</b>, and the <b>behaviour</b> the class defines.</p>
+    <div class="dl">In plain words</div>
+    <p class="plain blur">The class is the recipe; objects are the dishes you cook from it. You write the class once and can create as many objects as you like, each with its own values.</p>
+    <div class="kw"><code>class</code><code>object / instance</code><code>field</code><code>method</code><code>constructor</code><code>new</code><code>this</code><code>static</code></div>
+    <p class="hint-r">Recall mode is on. Say the definition, then click the blurred text to check.</p>
+  </div>
+  <div class="road">
+    <div class="goals"><h4>By the end you can</h4><ul><li>Write a complete class with fields, overloaded constructors and methods</li><li>Explain step by step what <code>new</code> does</li><li>Tell instance members from <code>static</code> members</li><li>Describe how a <code>.java</code> file becomes running code</li></ul></div>
+    <div class="steps"><span class="time">About 12 minutes</span></div>
+  </div>
+
+  <div class="lvl" id="objects-l1"><span class="n">1</span><div><h3>Basics: blueprint and instances</h3><p>Identity, state and behaviour</p></div></div>
+  <div class="grid2">
+    <div class="card"><h5>Real-life picture</h5><p>A cookie cutter (class) stamps out cookies (objects). All cookies share the same shape, but each has its own icing. Eating one cookie doesn't change the others.</p></div>
+    <div class="card"><h5>Every object has three things</h5><ul><li><b>Identity</b>: which object it is (its address in memory)</li><li><b>State</b>: the current values of its fields</li><li><b>Behaviour</b>: the methods you can call on it</li></ul></div>
+  </div>
+  <h4 class="sub">Try it: stamp out some Dogs</h4>
+  <p class="lead">Each dog keeps its own <code>name</code> and <code>age</code>. The <code>static</code> counter is one shared value that belongs to the class.</p>
+  <div class="lab">
+    <div class="row" style="align-items:stretch">
+      <div class="bp"><div class="t">class Dog</div>
+        <div>String name;</div><div>int age;</div><div>static int count;</div><div class="sep"></div>
+        <div>Dog(String n, int a)</div><div>void birthday()</div></div>
+      <div style="flex:1;min-width:240px;display:flex;flex-direction:column;gap:10px">
+        <form id="objForm" class="row">
+          <label class="fld">name<input id="objName" value="Biscuit" maxlength="10" size="10"></label>
+          <label class="fld">age<input id="objAge" type="number" min="0" max="20" value="2" style="width:80px"></label>
+          <button class="btn" type="submit">new Dog(...)</button>
+        </form>
+        <div class="code nonum" id="objLine"></div>
+      </div>
+    </div>
+    <div class="cards" id="objCards"></div>
+    <div class="staticbox">Dog.count = <b id="objCount">0</b><span style="color:var(--muted)">one value stored with the class, not inside any dog</span></div>
+  </div>
+
+  <div class="lvl" id="objects-l2"><span class="n">2</span><div><h3>Going deeper: anatomy of a real class</h3><p>Constructors, <code>this</code>, overloading, <code>toString</code>, static vs instance</p></div></div>
+  <p>Here is a complete class the way you'd write it on an AP free-response question. Read the comments line by line.</p>
+<script type="text/x-java" data-title="Student.java">
+public class Student {
+    // 1. Fields: the state each Student object carries
+    private String name;
+    private int grade;
+    private static int enrolled = 0;   // ONE copy, shared by all Students
+
+    // 2. Constructors: build a valid object
+    public Student(String name, int grade) {
+        this.name = name;     // this.name = the field, name = the parameter
+        this.grade = grade;
+        enrolled++;
+    }
+    public Student(String name) {
+        this(name, 9);        // overloaded: reuse the other constructor
+    }
+
+    // 3. Methods: behaviour
+    public void promote() { grade++; }
+    public String getName() { return name; }
+    public static int getEnrolled() { return enrolled; }
+
+    @Override
+    public String toString() { return name + " (grade " + grade + ")"; }
+}
+</script>
+<script type="text/x-java" data-title="Using it" data-out="Arjun (grade 11)
+Maya (grade 9)
+2">
+Student a = new Student("Arjun", 10);
+Student b = new Student("Maya");
+a.promote();
+System.out.println(a);                      // println calls toString()
+System.out.println(b);
+System.out.println(Student.getEnrolled());  // static: called on the class
+</script>
+  <div class="grid2">
+    <div class="card"><h5>The <code>this</code> keyword</h5><p><code>this</code> means "the object this code is running for". Inside <code>a.promote()</code>, <code>this</code> is <code>a</code>. You need it when a parameter has the same name as a field: <code>this.name = name</code>.</p><p><code>this(...)</code> on the first line of a constructor calls another constructor of the same class.</p></div>
+    <div class="card"><h5>Constructor rules</h5><ul><li>Same name as the class, <b>no return type</b> (not even <code>void</code>)</li><li>Can be <b>overloaded</b>: several constructors with different parameters</li><li>If you write none, Java gives you a free empty one. Write any, and the free one disappears.</li></ul></div>
+  </div>
+  <h4 class="sub">Default values</h4>
+  <p>Fields get a default value the moment the object is created, before the constructor runs. <b>Local variables do not.</b></p>
+  <div class="scroll-x"><table class="cmp">
+    <tr><th>Field type</th><th>Default</th></tr>
+    <tr><td><code>int</code>, <code>long</code>, <code>short</code>, <code>byte</code></td><td><code>0</code></td></tr>
+    <tr><td><code>double</code>, <code>float</code></td><td><code>0.0</code></td></tr>
+    <tr><td><code>boolean</code></td><td><code>false</code></td></tr>
+    <tr><td>Any object type (<code>String</code>, <code>Dog</code>, arrays)</td><td><code>null</code></td></tr>
+  </table></div>
+  <h4 class="sub">Instance vs static</h4>
+  <div class="scroll-x"><table class="cmp">
+    <tr><th></th><th>Instance member</th><th><code>static</code> member</th></tr>
+    <tr><td>Belongs to</td><td>Each object</td><td>The class itself</td></tr>
+    <tr><td>Copies</td><td>One per object</td><td>Exactly one</td></tr>
+    <tr><td>Call it with</td><td><code>a.promote()</code></td><td><code>Student.getEnrolled()</code>, <code>Math.max(3, 7)</code></td></tr>
+    <tr><td>Can use <code>this</code>?</td><td class="y">Yes</td><td class="x">No, there's no object</td></tr>
+  </table></div>
+  <div class="think"><b class="t">Think it through</b><p>Why is <code>main</code> <code>static</code>? When your program starts, no objects exist yet. The JVM needs a method it can call on the class itself, without first creating an object.</p></div>
+<script type="text/x-java" data-title="What if you forget toString()?" data-out="Student@1b6d3586">
+System.out.println(new Student("Arjun", 10));
+// Without your own toString(), Java uses Object's version:
+// the class name, an @ sign and a hash code in hexadecimal.
+</script>
+
+  <div class="lvl" id="objects-l3"><span class="n">3</span><div><h3>Under the hood: from source file to object</h3><p>Compilation, class loading, and what <code>new</code> does</p></div></div>
+  <h4 class="sub">From <code>.java</code> to running code</h4>
+  <div class="pipe">
+    <div><b>Student.java</b>Source code you write</div><span>&rarr;</span>
+    <div><b>javac</b>Compiler checks types and access, then translates</div><span>&rarr;</span>
+    <div><b>Student.class</b>Bytecode: instructions for the JVM, not for your CPU</div><span>&rarr;</span>
+    <div><b>JVM</b>Loads the class on first use, verifies it, then interprets it and compiles hot code to machine code (JIT)</div>
+  </div>
+  <p style="margin-top:12px">This is why Java is "write once, run anywhere": the same <code>.class</code> file runs on any computer that has a JVM.</p>
+  <h4 class="sub">What <code>new Student("Arjun", 10)</code> really does</h4>
+  <div class="card"><ol>
+    <li>If <code>Student</code> isn't loaded yet, the class loader loads it once and runs its static initialisation (<code>enrolled = 0</code>).</li>
+    <li>The JVM reserves memory on the <b>heap</b> big enough for all the fields, plus a small header that records which class the object belongs to.</li>
+    <li>Every field is set to its default (<code>null</code>, <code>0</code>).</li>
+    <li>The constructor runs. (With inheritance, the parent's constructor runs first. See the Inheritance tab.)</li>
+    <li>The expression evaluates to a <b>reference</b> (the address), which is stored in your variable.</li>
+  </ol></div>
+  <div class="grid2">
+    <div class="card"><h5>Every class has a parent</h5><p>If you don't write <code>extends</code>, your class silently extends <code>java.lang.Object</code>. That's where <code>toString()</code>, <code>equals()</code> and <code>hashCode()</code> come from, and why every object has them.</p></div>
+    <div class="card"><h5>Nobody calls delete</h5><p>Java has no way to free an object yourself. When no variable can reach an object any more, the <b>garbage collector</b> reclaims its memory. See the Stack &amp; heap tab.</p></div>
+  </div>
+  <!--more-->
+  <div class="lvl" id="objects-m"><span class="n">+</span><div><h3>Master it: more examples and practice</h3><p>Quick reference, worked examples, common fixes and extra problems</p></div></div>
+  <h4 class="sub">Three lines you must be able to explain</h4>
+  <div class="scroll-x"><table class="cmp">
+<tr><th>Line</th><th>What happens</th></tr>
+<tr><td><code>Dog d;</code></td><td>A reference variable exists. No Dog object yet.</td></tr>
+<tr><td><code>d = new Dog("Rex");</code></td><td><code>new</code> builds an object, the constructor fills it in, and <code>d</code> stores the reference to it.</td></tr>
+<tr><td><code>Dog e = d;</code></td><td>Copies the reference. Still only <b>one</b> Dog, now with two names.</td></tr>
+</table></div>
+  <h4 class="sub">Worked examples</h4>
+  <p class="lead">Cover the output box, predict it, then check.</p>
+<script type="text/x-java" data-title="Each object keeps its own instance variables" data-out="2 1">
+public static class Tally {
+    private int count;
+    public void add() { count++; }
+    public int get() { return count; }
+}
+// in main:
+Tally red = new Tally();
+Tally blue = new Tally();
+red.add();
+red.add();
+blue.add();
+System.out.println(red.get() + " " + blue.get());
+</script>
+  <p class="lead">Two calls to new make two objects, and each has a separate count.</p>
+<script type="text/x-java" data-title="Calling a method on null" data-out="before
+NullPointerException" data-err>
+String name = null;
+System.out.println("before");
+System.out.println(name.length());
+</script>
+  <p class="lead">null means &quot;refers to no object&quot;. The program compiles, runs the first print, then crashes with a NullPointerException.</p>
+  <h4 class="sub">Common mistakes and their fixes</h4>
+  <div class="grid2" style="margin-top:0">
+<div><script type="text/x-java" data-title="Mistake" data-tone="bad">
+Dog d;
+d.bark();                     // no object was made
+</script></div>
+<div><script type="text/x-java" data-title="Fix" data-tone="good">
+Dog d = new Dog("Rex");
+d.bark();
+</script></div>
+  </div>
+  <p class="lead">Declaring a variable does not create an object. Only new does.</p>
+  <h4 class="sub">Extra practice problems</h4>
+  <div class="prac">
+    <div class="pq"><h5>Write a Rectangle class <span class="diff e">Easy</span></h5><p>Write class <code>Rectangle</code> with private <code>int width, height</code>, a constructor that sets both, and a method <code>area()</code>.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public class Rectangle {
+    private int width;
+    private int height;
+
+    public Rectangle(int w, int h) {
+        width = w;
+        height = h;
+    }
+
+    public int area() {
+        return width * height;
+    }
+}
+</script></details></div>
+  </div>
+<!--/more-->
+  <h4 class="sub">Exam traps</h4>
+  <ul class="traps">
+    <li>If you write <b>any</b> constructor, the free no-argument constructor disappears. <code>new Student()</code> then fails to compile.</li>
+    <li><code>name = name;</code> in a constructor assigns the parameter to itself. The field stays <code>null</code>. Use <code>this.name = name;</code>.</li>
+    <li>Writing <code>public void Student(...)</code> makes a method, not a constructor.</li>
+    <li>A <code>static</code> method can't use <code>this</code> or read instance fields directly.</li>
+    <li><code>Dog d;</code> creates only a variable. No object exists until <code>new</code>.</li>
+  </ul>
+  <div class="lvl" id="objects-p"><span class="n">✎</span><div><h3>Practice problems</h3><p>Write the code on paper or in an editor first, then open the solution</p></div></div>
+  <div class="prac">
+    <div class="pq"><h5>1. Write a Book class <span class="diff e">Easy</span></h5><p>Fields: title and number of pages. A constructor that sets both, two getters, and a <code>toString</code> returning text like <code>"Dune (412 pages)"</code>.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public class Book {
+    private String title;
+    private int pages;
+    public Book(String title, int pages) {
+        this.title = title;
+        this.pages = pages;
+    }
+    public String getTitle() { return title; }
+    public int getPages() { return pages; }
+    public String toString() {
+        return title + " (" + pages + " pages)";
+    }
+}
+</script></details></div>
+    <div class="pq"><h5>2. Count the books <span class="diff m">Medium</span></h5><p>Add a way to find out how many Book objects have been created, as <code>Book.getCount()</code>.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+private static int count = 0;      // one shared copy
+
+// in the constructor, add:
+count++;
+
+public static int getCount() {
+    return count;
+}
+</script></details></div>
+    <div class="pq"><h5>3. Trace object state <span class="diff m">Medium</span></h5><p>Using the <code>Student</code> class from Level 2, what is printed?</p>
+<script type="text/x-java">
+Student a = new Student("Ravi");
+Student b = new Student("Lena", 11);
+a.promote();
+b.promote();
+b.promote();
+System.out.println(a + " / " + b + " / " + Student.getEnrolled());
+</script>
+      <details><summary>Solution</summary><p><code>a</code> starts in grade 9 (the one-argument constructor) and is promoted to 10. <code>b</code> goes from 11 to 13. Output: <b>Ravi (grade 10) / Lena (grade 13) / 2</b>.</p></details></div>
+  </div>
+  <div class="lvl" id="objects-q"><span class="n">?</span><div><h3>Check yourself</h3><p>Predict before you click</p></div></div>
+  <div class="qz" data-quiz="objects"></div>
+  <p class="hint-r" style="margin-top:14px"><b>Want a lot more practice on this unit?</b> <a href="#bank1">Open the Unit 1 question bank (79 questions, practice or exam mode)</a></p>
+</section>

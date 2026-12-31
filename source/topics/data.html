@@ -1,0 +1,226 @@
+<section class="tab" data-tab="data" style="--c:var(--pol)">
+  <div class="sec-head"><span class="chip-l">AP Unit 4 · Topics 4.1, 4.2, 4.6, 4.7</span><h2>Files, wrappers &amp; data sets</h2></div>
+  <p class="apnote ap"><b>On the AP exam:</b> Unit 4. Reading text files with <code>Scanner</code> and working with data sets were added in the 2025-26 course. Wrapper classes are needed for every ArrayList of numbers.</p>
+  <div class="def">
+    <div class="dl">Definition</div>
+    <p class="formal blur">A <b>data set</b> is a collection of related records, often stored in a text file, that a program loads into an array or <code>ArrayList</code> of objects to analyse. Java reads text files with a <b><code>Scanner</code></b> connected to a <code>File</code>. <b>Wrapper classes</b> (<code>Integer</code>, <code>Double</code>) represent primitive values as objects so they can be stored in collections, and supply helpers such as <code>Integer.parseInt</code> and <code>Integer.MAX_VALUE</code>.</p>
+    <div class="dl">In plain words</div>
+    <p class="plain blur">Real programs read real data from files, turn each line into an object, and then answer questions about the whole collection. Wrapper classes are the bridge between plain numbers and objects.</p>
+    <div class="kw"><code>data set</code><code>record</code><code>File</code><code>Scanner</code><code>hasNextLine</code><code>nextLine</code><code>split</code><code>Integer</code><code>Double</code><code>parseInt</code><code>autoboxing</code><code>IOException</code></div>
+    <p class="hint-r">Recall mode is on. Say the definition, then click the blurred text to check.</p>
+  </div>
+  <div class="road">
+    <div class="goals"><h4>By the end you can</h4><ul><li>Explain autoboxing and unboxing, and their traps</li><li>Convert text to numbers with <code>parseInt</code> and <code>parseDouble</code></li><li>Read a file line by line and split each line into fields</li><li>Build a list of objects from a file and compute statistics</li><li>Discuss privacy, bias and other issues with collecting data</li></ul></div>
+    <div class="steps"><span class="time">About 12 minutes</span></div>
+  </div>
+
+  <div class="lvl" id="data-l1"><span class="n">1</span><div><h3>Basics: wrapper classes (topic 4.7)</h3><p>Primitives dressed as objects</p></div></div>
+  <div class="scroll-x"><table class="cmp">
+    <tr><th>Primitive</th><th>Wrapper class</th><th>Useful members</th></tr>
+    <tr><td><code>int</code></td><td><code>Integer</code></td><td><code>Integer.MAX_VALUE</code>, <code>Integer.MIN_VALUE</code>, <code>Integer.parseInt("42")</code> gives 42</td></tr>
+    <tr><td><code>double</code></td><td><code>Double</code></td><td><code>Double.parseDouble("3.5")</code> gives 3.5</td></tr>
+  </table></div>
+<script type="text/x-java" data-title="Autoboxing and unboxing happen automatically" data-out="12">
+ArrayList<Integer> nums = new ArrayList<Integer>();
+nums.add(7);               // autoboxing: int 7 becomes an Integer object
+nums.add(5);
+int first = nums.get(0);   // unboxing: Integer back to int
+int sum = first + nums.get(1);
+System.out.println(sum);
+</script>
+  <div class="grid2">
+    <div class="card"><h5>Why do wrappers exist?</h5><p>Collections like <code>ArrayList</code> can only hold objects. The wrapper lets an <code>int</code> live inside a list. Java converts back and forth for you, so most of the time you don't notice.</p></div>
+    <div class="card"><h5>Where it bites</h5><ul><li>Unboxing <code>null</code> crashes: <code>Integer n = null; int x = n;</code> throws <code>NullPointerException</code></li><li><code>Integer.parseInt("3.5")</code> and <code>Integer.parseInt("abc")</code> throw <code>NumberFormatException</code></li><li>Comparing two <code>Integer</code> objects with <code>==</code> compares references (see Level 3)</li></ul></div>
+  </div>
+
+  <div class="lvl" id="data-l2"><span class="n">2</span><div><h3>Going deeper: reading a data set (topics 4.2, 4.6)</h3><p>From a text file to a list of objects</p></div></div>
+<script type="text/x-java" data-title="The standard file-reading pattern">
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Scanner;
+
+public static ArrayList<City> load(String fileName) throws IOException {
+    ArrayList<City> cities = new ArrayList<City>();
+    Scanner in = new Scanner(new File(fileName));
+    in.nextLine();                                  // skip the header row
+    while (in.hasNextLine()) {                      // any lines left?
+        String line = in.nextLine();
+        String[] parts = line.split(",");           // "Riverton,52000,40.5" -> 3 Strings
+        int pop = Integer.parseInt(parts[1]);
+        double area = Double.parseDouble(parts[2]);
+        cities.add(new City(parts[0], pop, area));
+    }
+    in.close();
+    return cities;
+}
+</script>
+  <h4 class="sub">Try it: run the file reader</h4>
+  <p class="lead">Each line of the file becomes one City object. Step through, then edit the data: add a row, or type <code>abc</code> for a population, and load it again.</p>
+  <div id="trFile"></div>
+  <div class="think"><b class="t">Scanner reading methods</b><p><code>hasNextLine()</code> / <code>nextLine()</code> read whole lines. <code>hasNext()</code> / <code>next()</code> read one word at a time, and <code>nextInt()</code> / <code>nextDouble()</code> read one number. Your teacher's AP Java Quick Reference lists the exact ones allowed on the exam. Methods that open files must declare <code>throws IOException</code> (or handle it), because the file might not exist.</p></div>
+  <h4 class="sub">Asking questions of a data set</h4>
+<script type="text/x-java" data-title="Typical analysis: largest, average and filter">
+City biggest = cities.get(0);
+int total = 0;
+int small = 0;
+for (City c : cities) {
+    if (c.getPopulation() > biggest.getPopulation()) {
+        biggest = c;
+    }
+    total += c.getPopulation();
+    if (c.getPopulation() < 20000) {
+        small++;
+    }
+}
+double average = (double) total / cities.size();
+</script>
+
+  <div class="lvl" id="data-l3"><span class="n">3</span><div><h3>Under the hood: data responsibly (topic 4.1)</h3><p>Ethics, messy data and object identity</p></div></div>
+  <div class="grid2">
+    <div class="card"><h5>Ethical and social issues</h5><ul><li><b>Privacy</b>: personal data (location, health, messages) can harm people if leaked or misused. Collect only what you need.</li><li><b>Consent</b>: people should know what is collected and why.</li><li><b>Bias</b>: if a data set under-represents a group, conclusions and programs trained on it can be unfair to that group.</li><li><b>Security</b>: stored data must be protected from breaches.</li></ul></div>
+    <div class="card"><h5>Real data is messy</h5><ul><li>Missing values (an empty field)</li><li>Bad values (<code>"abc"</code> where a number belongs)</li><li>Rows with too few fields</li><li>Duplicates and typos</li></ul><p>Cleaning data, deciding what to keep, fix or skip, is a big part of data science.</p></div>
+  </div>
+<script type="text/x-java" data-title="College puzzle: why == on Integer objects is risky" data-out="true
+false
+true">
+Integer a = 127, b = 127;
+Integer c = 128, d = 128;
+System.out.println(a == b);       // Java reuses cached objects for small values (-128 to 127)
+System.out.println(c == d);       // two different objects
+System.out.println(c.equals(d));  // compares the values: always use equals (or unbox)
+</script>
+  <!--more-->
+  <div class="lvl" id="data-m"><span class="n">+</span><div><h3>Master it: more examples and practice</h3><p>Quick reference, worked examples, common fixes and extra problems</p></div></div>
+  <h4 class="sub">Reading a file: what each call does</h4>
+  <div class="scroll-x"><table class="cmp">
+<tr><th>Code</th><th>Meaning</th></tr>
+<tr><td><code>new Scanner(new File("scores.txt"))</code></td><td>Opens the file. The method needs <code>throws IOException</code>.</td></tr>
+<tr><td><code>hasNext()</code></td><td>Is there anything left?</td></tr>
+<tr><td><code>nextInt()</code>, <code>nextDouble()</code>, <code>nextBoolean()</code></td><td>Read the next value of that type</td></tr>
+<tr><td><code>next()</code></td><td>Reads one word</td></tr>
+<tr><td><code>nextLine()</code></td><td>Reads the rest of the line</td></tr>
+<tr><td><code>close()</code></td><td>Releases the file</td></tr>
+</table></div>
+  <h4 class="sub">Worked examples</h4>
+  <p class="lead">Cover the output box, predict it, then check.</p>
+<script type="text/x-java" data-title="The same reading loop works on a String" data-out="255 3
+85.0">
+Scanner in = new Scanner("72 95 88");
+int total = 0;
+int n = 0;
+while (in.hasNext()) {
+    total += in.nextInt();
+    n++;
+}
+in.close();
+System.out.println(total + " " + n);
+System.out.println((double) total / n);
+</script>
+  <p class="lead">A Scanner can read from text as well as from a file, which makes it easy to test your loop.</p>
+<script type="text/x-java" data-title="Wrapper classes convert automatically" data-out="8
+42
+402">
+ArrayList<Integer> nums = new ArrayList<Integer>();
+nums.add(7);
+int x = nums.get(0) + 1;
+System.out.println(x);
+System.out.println(Integer.parseInt("40") + 2);
+System.out.println("40" + 2);
+</script>
+  <p class="lead">Autoboxing turns 7 into an Integer on the way in, and unboxing turns it back into an int for the addition.</p>
+  <h4 class="sub">Common mistakes and their fixes</h4>
+  <div class="grid2" style="margin-top:0">
+<div><script type="text/x-java" data-title="Mistake" data-tone="bad">
+int total = 0;
+while (in.hasNext()) {
+    total += Integer.parseInt(in.next()) + in.nextInt();   // reads two values
+}
+</script></div>
+<div><script type="text/x-java" data-title="Fix" data-tone="good">
+while (in.hasNext()) {
+    total += in.nextInt();
+}
+</script></div>
+  </div>
+  <p class="lead">Every call to next or nextInt consumes a value. Read once per value and store it if you need it twice.</p>
+  <h4 class="sub">Extra practice problems</h4>
+  <div class="prac">
+    <div class="pq"><h5>Best score from lines <span class="diff m">Medium</span></h5><p>Each element of <code>String[] rows</code> looks like <code>"Ana,91"</code>. Write <code>public static String topName(String[] rows)</code> returning the name with the highest score.</p>
+      <details><summary>Hint</summary><p>Split each row, parse the number, and keep the best so far.</p></details>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static String topName(String[] rows) {
+    String bestName = "";
+    int best = Integer.MIN_VALUE;
+    for (String row : rows) {
+        String[] parts = row.split(",");
+        int score = Integer.parseInt(parts[1]);
+        if (score > best) {
+            best = score;
+            bestName = parts[0];
+        }
+    }
+    return bestName;
+}
+</script></details></div>
+  </div>
+<!--/more-->
+  <h4 class="sub">Exam traps</h4>
+  <ul class="traps">
+    <li><code>ArrayList&lt;int&gt;</code> doesn't compile: use <code>Integer</code>.</li>
+    <li>Unboxing a <code>null</code> <code>Integer</code> throws <code>NullPointerException</code>.</li>
+    <li><code>Integer.parseInt("3.5")</code> throws <code>NumberFormatException</code>.</li>
+    <li>Skip the header line before parsing numbers, or the first <code>parseInt</code> fails.</li>
+    <li>Array indexes after <code>split</code> start at 0: the first field is <code>parts[0]</code>.</li>
+    <li>A method that opens a file needs <code>throws IOException</code> (or a try/catch).</li>
+  </ul>
+
+  <div class="lvl" id="data-p"><span class="n">✎</span><div><h3>Practice problems</h3><p>Write the code on paper or in an editor first, then open the solution</p></div></div>
+  <div class="prac">
+    <div class="pq"><h5>1. Sum a list that may contain null <span class="diff e">Easy</span></h5><p>Write <code>sumSkipNull(ArrayList&lt;Integer&gt; list)</code> that adds every non-null element.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static int sumSkipNull(ArrayList<Integer> list) {
+    int sum = 0;
+    for (Integer n : list) {
+        if (n != null) {
+            sum += n;          // unboxing is safe now
+        }
+    }
+    return sum;
+}
+</script></details></div>
+    <div class="pq"><h5>2. Densest city <span class="diff m">Medium</span></h5><p>Given <code>ArrayList&lt;City&gt; cities</code> with <code>getName()</code>, <code>getPopulation()</code> and <code>getArea()</code>, return the name of the city with the highest population per unit of area.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static String densest(ArrayList<City> cities) {
+    City best = cities.get(0);
+    for (City c : cities) {
+        if (c.getPopulation() / c.getArea() > best.getPopulation() / best.getArea()) {
+            best = c;
+        }
+    }
+    return best.getName();
+}
+</script></details></div>
+    <div class="pq"><h5>3. Count matching lines <span class="diff m">Medium</span></h5><p>Write a method that opens a file and returns how many lines contain the word <code>target</code>.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static int countLines(String fileName, String target) throws IOException {
+    Scanner in = new Scanner(new File(fileName));
+    int count = 0;
+    while (in.hasNextLine()) {
+        if (in.nextLine().indexOf(target) >= 0) {
+            count++;
+        }
+    }
+    in.close();
+    return count;
+}
+</script></details></div>
+  </div>
+  <div class="lvl" id="data-q"><span class="n">?</span><div><h3>Check yourself</h3><p>Predict before you click</p></div></div>
+  <div class="qz" data-quiz="data"></div>
+  <p class="hint-r" style="margin-top:14px"><b>Want a lot more practice on this unit?</b> <a href="#bank4">Open the Unit 4 question bank (72 questions, practice or exam mode)</a></p>
+</section>

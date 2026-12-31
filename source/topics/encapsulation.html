@@ -1,0 +1,294 @@
+<section class="tab" data-tab="encapsulation" style="--c:var(--enc)">
+  <div class="sec-head"><span class="chip-l">Pillar 1</span><h2>Encapsulation</h2></div>
+  <p class="apnote ap"><b>On the AP exam:</b> Unit 3, Class Creation. Private fields with public methods are expected in every class you write.</p>
+  <div class="def">
+    <div class="dl">Definition</div>
+    <p class="formal blur"><b>Encapsulation</b> is bundling an object's data and the methods that operate on that data into a single unit (the class), and restricting direct access to the data so that it can only be read or changed through those methods. It has two halves: <b>bundling</b> data with code, and <b>information hiding</b>.</p>
+    <div class="dl">In plain words</div>
+    <p class="plain blur">Data and the code that guards it live together in one class. Outsiders ask the object to do things; they never reach in and change its data themselves.</p>
+    <div class="kw"><code>private</code><code>public</code><code>protected</code><code>getter</code><code>setter</code><code>invariant</code><code>information hiding</code><code>immutable</code></div>
+    <p class="hint-r">Recall mode is on. Say the definition, then click the blurred text to check.</p>
+  </div>
+  <div class="road">
+    <div class="goals"><h4>By the end you can</h4><ul><li>Name both halves of encapsulation</li><li>Use all four access levels correctly</li><li>Write setters that protect a class's rules (invariants)</li><li>Spot a getter that leaks private data, and fix it</li></ul></div>
+    <div class="steps"><span class="time">About 15 minutes</span></div>
+  </div>
+
+  <div class="lvl" id="encapsulation-l1"><span class="n">1</span><div><h3>Basics: a capsule with buttons</h3><p>Private fields, public methods</p></div></div>
+  <div class="grid2">
+    <div class="card"><h5>Real-life picture</h5><p>An ATM. The cash and the account records are locked inside (private data). You can only use the buttons (public methods), and the machine checks every request before acting. The word comes from a medicine <b>capsule</b>: everything sealed inside one shell.</p></div>
+    <div class="card"><h5>The basic recipe</h5><ol><li>Make every field <code>private</code></li><li>Add <code>public</code> <b>getters</b> for values others may read</li><li>Add <code>public</code> <b>setters</b> or action methods that <b>validate</b> before changing anything</li></ol></div>
+  </div>
+  <h4 class="sub">Try it: break the bank, or fail to</h4>
+  <p class="lead">Flip the field between <code>private</code> and <code>public</code>, then try to cheat from outside the class.</p>
+  <div class="lab">
+    <div class="row"><span class="lbl" style="align-self:center">balance is</span>
+      <div class="switch" role="group" aria-label="Field access"><button type="button" id="encPriv" aria-pressed="true">private</button><button type="button" id="encPub" aria-pressed="false">public</button></div></div>
+    <div class="split">
+      <div id="encCode"></div>
+      <div class="atm">
+        <div class="lbl">account.getBalance()</div>
+        <div class="bal" id="encBal">$100.00</div>
+        <div class="row">
+          <label class="fld">amount<input id="encAmt" type="number" value="40" style="width:100px"></label>
+          <button class="btn" id="encDep">deposit()</button><button class="btn ghost" id="encWd">withdraw()</button>
+        </div>
+        <div class="lbl" style="margin-top:4px">From outside the class</div>
+        <div class="row"><label class="fld">value<input id="encHack" type="number" value="-500" style="width:100px"></label>
+          <button class="btn warn" id="encHackBtn">acct.balance = value;</button></div>
+        <div id="encMsg" class="msg">Try withdrawing more than you have.</div>
+        <div class="log" id="encLog"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lvl" id="encapsulation-l2"><span class="n">2</span><div><h3>Going deeper: access levels and invariants</h3><p>Who can see what, and why setters validate</p></div></div>
+  <h4 class="sub">The four access levels</h4>
+  <div class="scroll-x"><table class="cmp">
+    <tr><th>Modifier</th><th>Same class</th><th>Same package</th><th>Subclass (other package)</th><th>Everyone</th></tr>
+    <tr><td><code>private</code></td><td class="y">yes</td><td class="x">no</td><td class="x">no</td><td class="x">no</td></tr>
+    <tr><td>(none: "package-private")</td><td class="y">yes</td><td class="y">yes</td><td class="x">no</td><td class="x">no</td></tr>
+    <tr><td><code>protected</code></td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td><td class="x">no</td></tr>
+    <tr><td><code>public</code></td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td></tr>
+  </table></div>
+  <p style="margin-top:10px">Rule of thumb: start with <code>private</code>, and open things up only when you have a reason. For AP, fields are <code>private</code> and methods meant for others are <code>public</code>.</p>
+  <h4 class="sub">Invariants: rules an object always keeps</h4>
+  <p>An <b>invariant</b> is something that must be true about an object at all times, such as "balance is never negative" or "GPA is between 0.0 and 4.0". Encapsulation is how you guarantee it: if every change goes through a method, that method can enforce the rule.</p>
+<script type="text/x-java" data-title="A setter that protects an invariant">
+public class Student {
+    private double gpa;   // invariant: 0.0 <= gpa <= 4.0
+
+    public double getGpa() { return gpa; }
+
+    public void setGpa(double gpa) {
+        if (gpa < 0.0 || gpa > 4.0) {
+            throw new IllegalArgumentException("GPA must be 0.0 to 4.0");
+        }
+        this.gpa = gpa;
+    }
+}
+</script>
+  <h4 class="sub">Hiding lets you change the inside</h4>
+  <p>Because callers only use methods, you can completely change how the data is stored and nobody else's code breaks.</p>
+  <div class="grid2" style="margin-top:0">
+<script type="text/x-java" data-title="Version 1: stores Celsius">
+public class Thermometer {
+    private double celsius;
+
+    public double getCelsius() {
+        return celsius;
+    }
+    public double getFahrenheit() {
+        return celsius * 9 / 5 + 32;
+    }
+}
+</script>
+<script type="text/x-java" data-title="Version 2: stores Kelvin. Callers never notice.">
+public class Thermometer {
+    private double kelvin;
+
+    public double getCelsius() {
+        return kelvin - 273.15;
+    }
+    public double getFahrenheit() {
+        return getCelsius() * 9 / 5 + 32;
+    }
+}
+</script>
+  </div>
+  <div class="think"><b class="t">Think it through</b><p>If <code>celsius</code> had been <code>public</code>, other programmers would have written <code>t.celsius</code> all over their code. Switching to Kelvin would break every one of those lines. Hiding the field is what made the change safe.</p></div>
+
+  <div class="lvl" id="encapsulation-l3"><span class="n">3</span><div><h3>Under the hood: leaks, immutability and design</h3><p>What college courses and code reviews look for</p></div></div>
+  <h4 class="sub">Try it: a private field that leaks</h4>
+  <p class="lead"><code>private</code> protects the <b>variable</b>, not the object it points to. If a getter hands out a reference to a mutable array or list, the caller can change your private data.</p>
+  <div class="lab">
+    <div class="row"><span class="lbl" style="align-self:center">getScores() returns</span>
+      <div class="switch" role="group" aria-label="Getter version"><button type="button" id="lkLeak" aria-pressed="true">scores</button><button type="button" id="lkSafe" aria-pressed="false">scores.clone()</button></div></div>
+    <div id="lkCode"></div>
+    <div class="row"><button class="btn" id="lkRun">Run the caller's code</button><button class="btn ghost" id="lkReset">Reset</button></div>
+    <div class="arrs">
+      <div class="arrbox"><div class="h">Inside Gradebook (private) <span id="lkA1"></span></div><div class="cells" id="lkInner"></div></div>
+      <div class="arrbox"><div class="h">Caller's variable s <span id="lkA2"></span></div><div class="cells" id="lkCaller"></div></div>
+    </div>
+    <div class="msg" id="lkMsg">Pick a getter version, then run the caller's code.</div>
+  </div>
+  <p style="margin-top:12px">The fix is a <b>defensive copy</b>: return a copy (<code>scores.clone()</code>, or <code>new ArrayList&lt;&gt;(list)</code>), and copy incoming arrays in the constructor too.</p>
+  <h4 class="sub">Immutable classes: the strongest encapsulation</h4>
+  <div class="grid2">
+    <div class="card"><h5>Recipe for an immutable class</h5><ol><li>Make the class <code>final</code> so nobody can subclass it and change behaviour</li><li>Make all fields <code>private final</code></li><li>Set everything in the constructor; provide no setters</li><li>Make defensive copies of any mutable objects going in or out</li></ol></div>
+    <div class="card"><h5>You already use one: <code>String</code></h5><p><code>s.toUpperCase()</code> does not change <code>s</code>. It returns a <b>new</b> String. That's why you must write <code>s = s.toUpperCase();</code>. Immutable objects are safe to share anywhere, because nothing can change them.</p></div>
+  </div>
+  <h4 class="sub">Design idea: "tell, don't ask"</h4>
+  <p>Getters and setters for every field are not real encapsulation. They just add steps in front of a public field. Put the <b>rule</b> inside the class and tell the object what to do.</p>
+  <div class="grid2" style="margin-top:0">
+<script type="text/x-java" data-title="Weak: the rule lives outside" data-tone="bad">
+if (acct.getBalance() >= 50) {
+    acct.setBalance(acct.getBalance() - 50);
+}
+// every caller must remember the rule
+</script>
+<script type="text/x-java" data-title="Strong: the object enforces it" data-tone="good">
+acct.withdraw(50);
+// the rule is written once,
+// inside BankAccount
+</script>
+  </div>
+  <div class="think"><b class="t">Encapsulation vs abstraction</b><p>People mix these up. <b>Encapsulation</b> is about protection: hiding the data and controlling access. <b>Abstraction</b> is about simplification: showing only what matters. A good class does both. More on this in the Abstraction tab.</p></div>
+  <!--more-->
+  <div class="lvl" id="encapsulation-m"><span class="n">+</span><div><h3>Master it: more examples and practice</h3><p>Quick reference, worked examples, common fixes and extra problems</p></div></div>
+  <h4 class="sub">The class-design checklist</h4>
+  <div class="scroll-x"><table class="cmp">
+<tr><th>Piece</th><th>Usual access</th><th>Why</th></tr>
+<tr><td>Instance variables</td><td><code>private</code></td><td>Only this class can change them</td></tr>
+<tr><td>Constructors</td><td><code>public</code></td><td>Others must be able to create objects</td></tr>
+<tr><td>Accessor (getter)</td><td><code>public</code>, returns a value</td><td>Read without changing</td></tr>
+<tr><td>Mutator (setter)</td><td><code>public</code>, usually <code>void</code></td><td>Change under your rules</td></tr>
+<tr><td>Helper methods</td><td><code>private</code></td><td>Inside detail, free to change later</td></tr>
+</table></div>
+  <h4 class="sub">Worked examples</h4>
+  <p class="lead">Cover the output box, predict it, then check.</p>
+<script type="text/x-java" data-title="A mutator that protects a rule" data-out="70
+65">
+public static class Thermostat {
+    private int temp = 70;
+
+    public void setTemp(int t) {
+        if (t >= 50 && t <= 90) {
+            temp = t;
+        }
+    }
+
+    public int getTemp() { return temp; }
+}
+// in main:
+Thermostat th = new Thermostat();
+th.setTemp(120);
+System.out.println(th.getTemp());
+th.setTemp(65);
+System.out.println(th.getTemp());
+</script>
+  <p class="lead">The bad value is simply ignored. Because temp is private, no code outside the class can get around the check.</p>
+<script type="text/x-java" data-title="toString gives an object readable text" data-out="Java Basics (210 pages)">
+public static class Book {
+    private String title;
+    private int pages;
+
+    public Book(String t, int p) {
+        title = t;
+        pages = p;
+    }
+
+    public String toString() {
+        return title + " (" + pages + " pages)";
+    }
+}
+// in main:
+Book b = new Book("Java Basics", 210);
+System.out.println(b);
+</script>
+  <p class="lead">println calls toString() automatically. Without it you would see something like Book@1b6d3586.</p>
+  <h4 class="sub">Common mistakes and their fixes</h4>
+  <div class="grid2" style="margin-top:0">
+<div><script type="text/x-java" data-title="Mistake" data-tone="bad">
+public double balance;                 // anyone can write -500
+</script></div>
+<div><script type="text/x-java" data-title="Fix" data-tone="good">
+private double balance;
+public double getBalance() { return balance; }
+</script></div>
+  </div>
+  <p class="lead">Hide the data and offer only the operations you want to allow.</p>
+  <div class="grid2" style="margin-top:0">
+<div><script type="text/x-java" data-title="Mistake" data-tone="bad">
+public void getName() {
+    System.out.println(name);
+}
+</script></div>
+<div><script type="text/x-java" data-title="Fix" data-tone="good">
+public String getName() {
+    return name;
+}
+</script></div>
+  </div>
+  <p class="lead">An accessor returns the value. Printing is not the same as returning.</p>
+  <h4 class="sub">Extra practice problems</h4>
+  <div class="prac">
+    <div class="pq"><h5>A counter with a limit <span class="diff m">Medium</span></h5><p>Write class <code>Parking</code> with a private capacity and count. <code>park()</code> adds a car and returns true, or returns false when full. <code>getCount()</code> returns the count.</p>
+      <details><summary>Hint</summary><p>The capacity comes in through the constructor.</p></details>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public class Parking {
+    private int capacity;
+    private int count;
+
+    public Parking(int cap) {
+        capacity = cap;
+        count = 0;
+    }
+
+    public boolean park() {
+        if (count >= capacity) {
+            return false;
+        }
+        count++;
+        return true;
+    }
+
+    public int getCount() {
+        return count;
+    }
+}
+</script></details></div>
+  </div>
+<!--/more-->
+  <h4 class="sub">Exam traps</h4>
+  <ul class="traps">
+    <li>Private is private to the <b>class</b>, not the object. Inside <code>BankAccount</code>, code can read <code>other.balance</code> of another BankAccount.</li>
+    <li>A subclass can't touch its parent's <code>private</code> fields directly. It must use the parent's methods (or the field must be <code>protected</code>).</li>
+    <li>A getter with no setter makes a value read-only from outside, but only if what it returns can't be modified (see the leak demo).</li>
+    <li><code>private</code> is checked by the compiler. The error appears when you compile, not when you run.</li>
+  </ul>
+  <div class="lvl" id="encapsulation-p"><span class="n">✎</span><div><h3>Practice problems</h3><p>Write the code on paper or in an editor first, then open the solution</p></div></div>
+  <div class="prac">
+    <div class="pq"><h5>1. A safe withdraw <span class="diff e">Easy</span></h5><p>Write <code>public boolean withdraw(double amt)</code> for a <code>BankAccount</code> with <code>private double balance</code>. It withdraws only if <code>amt</code> is positive and not more than the balance, and returns whether it succeeded.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public boolean withdraw(double amt) {
+    if (amt > 0 && amt <= balance) {
+        balance -= amt;
+        return true;
+    }
+    return false;
+}
+</script></details></div>
+    <div class="pq"><h5>2. Stop the leak <span class="diff m">Medium</span></h5><p>This getter lets callers change private data. Fix it.</p>
+<script type="text/x-java">
+private int[] scores;
+public int[] getScores() { return scores; }
+</script>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public int[] getScores() {
+    int[] copy = new int[scores.length];
+    for (int i = 0; i < scores.length; i++) {
+        copy[i] = scores[i];
+    }
+    return copy;              // or: return scores.clone();
+}
+</script></details></div>
+    <div class="pq"><h5>3. One field, two views <span class="diff m">Medium</span></h5><p>A <code>Temperature</code> class stores only <code>private double celsius</code>. Write <code>getFahrenheit()</code> and <code>setFahrenheit(double f)</code>.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public double getFahrenheit() {
+    return celsius * 9 / 5 + 32;
+}
+public void setFahrenheit(double f) {
+    celsius = (f - 32) * 5 / 9;
+}
+// Callers never know which unit is stored inside: that's encapsulation.
+</script></details></div>
+  </div>
+  <div class="lvl" id="encapsulation-q"><span class="n">?</span><div><h3>Check yourself</h3><p>Predict before you click</p></div></div>
+  <div class="qz" data-quiz="encapsulation"></div>
+  <p class="hint-r" style="margin-top:14px"><b>Want a lot more practice on this unit?</b> <a href="#bank3">Open the Unit 3 question bank (60 questions, practice or exam mode) &rarr;</a></p>
+</section>

@@ -1,0 +1,256 @@
+<section class="tab" data-tab="loops" style="--c:var(--abs)">
+  <div class="sec-head"><span class="chip-l">AP Unit 2 · Topics 2.7–2.12</span><h2>Loops</h2></div>
+  <p class="apnote ap"><b>On the AP exam:</b> Unit 2. Loop tracing, off-by-one errors, nested loops and "how many times does this run?" (informal run-time analysis) appear throughout the multiple-choice section, and every free-response question uses loops.</p>
+  <div class="def">
+    <div class="dl">Definition</div>
+    <p class="formal blur">A <b>loop</b> repeats a block of code while a Boolean condition is true. A <b><code>while</code></b> loop checks its condition before each pass and suits an unknown number of repetitions. A <b><code>for</code></b> loop puts the initialisation, condition and update in one header and suits counting. In a <b>nested loop</b>, the inner loop runs completely for every single pass of the outer loop.</p>
+    <div class="dl">In plain words</div>
+    <p class="plain blur">"Keep doing this until it's time to stop." Every loop needs a start, a test, and a step that moves it toward stopping.</p>
+    <div class="kw"><code>while</code><code>for</code><code>loop control variable</code><code>off-by-one</code><code>infinite loop</code><code>accumulator</code><code>nested loop</code><code>trace table</code><code>run-time analysis</code></div>
+    <p class="hint-r">Recall mode is on. Say the definition, then click the blurred text to check.</p>
+  </div>
+  <div class="road">
+    <div class="goals"><h4>By the end you can</h4><ul><li>Trace any loop with a trace table</li><li>Convert between <code>while</code> and <code>for</code></li><li>Write the classic number algorithms: digits, divisors, primes, sums</li><li>Predict the output shape of nested loops</li><li>Count exactly how many times a statement runs</li></ul></div>
+    <div class="steps"><span class="time">About 15 minutes</span></div>
+  </div>
+
+  <div class="lvl" id="loops-l1"><span class="n">1</span><div><h3>Basics: start, test, step</h3><p>while and for, side by side</p></div></div>
+  <div class="grid2" style="margin-top:0">
+<script type="text/x-java" data-title="while: count 1 to 5" data-out="1 2 3 4 5">
+int i = 1;                // start
+while (i <= 5) {          // test
+    System.out.print(i + " ");
+    i++;                  // step
+}
+</script>
+<script type="text/x-java" data-title="for: the same loop, all in one header" data-out="1 2 3 4 5">
+for (int i = 1; i <= 5; i++) {
+    System.out.print(i + " ");
+}
+// start; test; step
+</script>
+  </div>
+  <div class="grid2">
+    <div class="card"><h5>How many times does it run?</h5><ul><li><code>for (int i = 0; i &lt; 5; i++)</code>: <b>5</b> times (0 to 4)</li><li><code>for (int i = 0; i &lt;= 5; i++)</code>: <b>6</b> times</li><li><code>for (int i = 1; i &lt;= 5; i++)</code>: <b>5</b> times</li><li><code>for (int i = 10; i &gt; 0; i -= 3)</code>: <b>4</b> times (10, 7, 4, 1)</li></ul><p>Formula for <code>i = a; i &lt; b; i++</code>: <code>b − a</code> times.</p></div>
+    <div class="card"><h5>Infinite loops</h5><p>If the step never makes the test false, the loop never ends:</p><ul><li>Forgetting <code>i++</code> in a while loop</li><li><code>int n = 0; while (n != 10) n += 3;</code> jumps from 9 to 12 and never equals 10</li></ul><p>Prefer <code>&lt;</code> or <code>&gt;</code> over <code>!=</code> in loop tests.</p></div>
+  </div>
+  <h4 class="sub">Try it: trace number loops</h4>
+  <p class="lead">This is exactly how to trace on the exam: one row per pass in a <b>trace table</b>. Predict the final answer, then step.</p>
+  <div id="trLoop"></div>
+
+  <div class="lvl" id="loops-l2"><span class="n">2</span><div><h3>Going deeper: nested loops and patterns</h3><p>The inner loop restarts on every outer pass</p></div></div>
+  <h4 class="sub">Try it: nested loop pattern lab</h4>
+  <p class="lead">Pick a pattern and a number of rows. Before playing, sketch the output on paper.</p>
+  <div id="trNest"></div>
+  <h4 class="sub">Patterns to know by heart</h4>
+  <div class="scroll-x"><table class="cmp">
+    <tr><th>Pattern</th><th>Shape</th></tr>
+    <tr><td>Count matches</td><td><code>int count = 0;</code> loop: <code>if (cond) count++;</code></td></tr>
+    <tr><td>Sum / average</td><td><code>int sum = 0;</code> loop: <code>sum += value;</code> then <code>(double) sum / n</code></td></tr>
+    <tr><td>Min / max</td><td>start with the first value; loop: <code>if (v &gt; max) max = v;</code></td></tr>
+    <tr><td>Find first</td><td>loop while not found: <code>while (i &lt; n &amp;&amp; !found)</code>, or <code>return</code> as soon as you find it</td></tr>
+    <tr><td>Digits</td><td><code>while (n &gt; 0) { digit = n % 10; n /= 10; }</code></td></tr>
+  </table></div>
+<script type="text/x-java" data-title="Returning early from inside a loop is fine (and common on FRQs)">
+public static boolean hasDigit(int n, int d) {
+    while (n > 0) {
+        if (n % 10 == d) {
+            return true;          // stop as soon as we know
+        }
+        n /= 10;
+    }
+    return false;                 // only after checking every digit
+}
+</script>
+
+  <div class="lvl" id="loops-l3"><span class="n">3</span><div><h3>Under the hood: counting the work (topic 2.12)</h3><p>Informal run-time analysis</p></div></div>
+  <p class="lead">The exam asks "how many times does this statement execute?". Pick a loop shape and change n. Watch how fast the count grows.</p>
+  <div class="lab">
+    <div class="row"><label class="fld">loop shape<select id="ccShape"></select></label><label class="fld">n = <b id="ccNv" style="color:var(--c)">10</b><input id="ccN" type="range" min="1" max="40" value="10"></label></div>
+    <div class="split" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="code" id="ccCode"></div><div id="ccOut"></div></div>
+  </div>
+  <div class="think"><b class="t">Two formulas worth memorising</b><p><b>1 + 2 + … + n = n(n + 1) / 2</b> and <b>0 + 1 + … + (n − 1) = n(n − 1) / 2</b>. A nested loop where the inner bound depends on the outer variable (<code>j &lt; i</code>) almost always gives one of these. When in doubt on the exam, trace n = 3 or 4 by hand and count.</p></div>
+  <!--more-->
+  <div class="lvl" id="loops-m"><span class="n">+</span><div><h3>Master it: more examples and practice</h3><p>Quick reference, worked examples, common fixes and extra problems</p></div></div>
+  <h4 class="sub">How many times does it run?</h4>
+  <div class="scroll-x"><table class="cmp">
+<tr><th>Header</th><th>Passes</th></tr>
+<tr><td><code>for (int i = 0; i &lt; n; i++)</code></td><td><code>n</code></td></tr>
+<tr><td><code>for (int i = 1; i &lt;= n; i++)</code></td><td><code>n</code></td></tr>
+<tr><td><code>for (int i = 0; i &lt;= n; i++)</code></td><td><code>n + 1</code></td></tr>
+<tr><td><code>for (int i = a; i &lt; b; i++)</code></td><td><code>b - a</code></td></tr>
+<tr><td><code>for (int i = 0; i &lt; n; i += 2)</code></td><td><code>(n + 1) / 2</code></td></tr>
+</table></div><p>These assume the range is not empty. If the test is false at the start, the body runs 0 times.</p>
+  <h4 class="sub">Worked examples</h4>
+  <p class="lead">Cover the output box, predict it, then check.</p>
+<script type="text/x-java" data-title="A trace table in code" data-out="1 -&gt; 1
+2 -&gt; 3
+3 -&gt; 6
+4 -&gt; 10">
+int sum = 0;
+for (int i = 1; i <= 4; i++) {
+    sum += i;
+    System.out.println(i + " -> " + sum);
+}
+</script>
+  <p class="lead">Write the same two columns on scratch paper for any loop question: the loop variable and the value being built.</p>
+<script type="text/x-java" data-title="A while loop with an unknown number of passes" data-out="1 5">
+int n = 40;
+int steps = 0;
+while (n > 1) {
+    n /= 2;
+    steps++;
+}
+System.out.println(n + " " + steps);
+</script>
+  <p class="lead">n goes 40, 20, 10, 5, 2, 1. Use while when you cannot say in advance how many passes are needed.</p>
+<script type="text/x-java" data-title="Nested loops: the inner one restarts every time" data-out="*
+**
+***">
+for (int row = 1; row <= 3; row++) {
+    for (int k = 0; k < row; k++) {
+        System.out.print("*");
+    }
+    System.out.println();
+}
+</script>
+  <p class="lead">The outer loop picks the line. The inner loop fills that line.</p>
+  <h4 class="sub">Common mistakes and their fixes</h4>
+  <div class="grid2" style="margin-top:0">
+<div><script type="text/x-java" data-title="Mistake" data-tone="bad">
+int i = 0;
+while (i < 5) {
+    System.out.println(i);      // never ends
+}
+</script></div>
+<div><script type="text/x-java" data-title="Fix" data-tone="good">
+int i = 0;
+while (i < 5) {
+    System.out.println(i);
+    i++;
+}
+</script></div>
+  </div>
+  <p class="lead">Something in the body must move the condition towards false.</p>
+  <div class="grid2" style="margin-top:0">
+<div><script type="text/x-java" data-title="Mistake" data-tone="bad">
+for (int i = 0; i < n; i++) {
+    int sum = 0;               // reset every pass
+    sum += i;
+}
+</script></div>
+<div><script type="text/x-java" data-title="Fix" data-tone="good">
+int sum = 0;
+for (int i = 0; i < n; i++) {
+    sum += i;
+}
+</script></div>
+  </div>
+  <p class="lead">Declare totals and counters before the loop, or they restart and cannot be used afterwards.</p>
+  <h4 class="sub">Extra practice problems</h4>
+  <div class="prac">
+    <div class="pq"><h5>Is it prime? <span class="diff m">Medium</span></h5><p>Write <code>public static boolean isPrime(int n)</code>.</p>
+      <details><summary>Hint</summary><p>Numbers below 2 are not prime. Test divisors from 2 while <code>d * d &lt;= n</code>.</p></details>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static boolean isPrime(int n) {
+    if (n < 2) {
+        return false;
+    }
+    for (int d = 2; d * d <= n; d++) {
+        if (n % d == 0) {
+            return false;
+        }
+    }
+    return true;
+}
+</script></details></div>
+    <div class="pq"><h5>Largest digit <span class="diff m">Medium</span></h5><p>Write <code>public static int largestDigit(int n)</code> for a positive n.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static int largestDigit(int n) {
+    int best = 0;
+    while (n > 0) {
+        best = Math.max(best, n % 10);
+        n /= 10;
+    }
+    return best;
+}
+</script></details></div>
+  </div>
+<!--/more-->
+  <h4 class="sub">Exam traps</h4>
+  <ul class="traps">
+    <li><code>i &lt;= n</code> vs <code>i &lt; n</code> changes the number of passes by one.</li>
+    <li>A semicolon after the header, <code>for (int i = 0; i &lt; 5; i++);</code>, gives an empty loop body.</li>
+    <li>A variable declared in a <code>for</code> header doesn't exist after the loop.</li>
+    <li>The inner loop's variable restarts on every outer pass.</li>
+    <li><code>while (x != target)</code> can skip past the target and run forever.</li>
+    <li>Forgetting to reset an accumulator inside the outer loop is a classic nested-loop bug.</li>
+  </ul>
+
+  <div class="lvl" id="loops-p"><span class="n">✎</span><div><h3>Practice problems</h3><p>Write the code on paper or in an editor first, then open the solution</p></div></div>
+  <div class="prac">
+    <div class="pq"><h5>1. Even numbers <span class="diff e">Easy</span></h5><p>Print the even numbers from 2 to 20 on one line, two different ways.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+for (int i = 2; i <= 20; i += 2) {
+    System.out.print(i + " ");
+}
+// or: for (int i = 1; i <= 20; i++) { if (i % 2 == 0) System.out.print(i + " "); }
+</script></details></div>
+    <div class="pq"><h5>2. isPrime <span class="diff m">Medium</span></h5><p>Write <code>public static boolean isPrime(int n)</code>. A prime is greater than 1 and divisible only by 1 and itself.</p>
+      <details><summary>Hint</summary><p>Try every divisor from 2 up to n − 1 (or, faster, while <code>d * d &lt;= n</code>). Return false at the first one that divides n.</p></details>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static boolean isPrime(int n) {
+    if (n < 2) {
+        return false;
+    }
+    for (int d = 2; d * d <= n; d++) {
+        if (n % d == 0) {
+            return false;
+        }
+    }
+    return true;
+}
+</script></details></div>
+    <div class="pq"><h5>3. Count digits <span class="diff m">Medium</span></h5><p>Write <code>countDigits(int n)</code> for n ≥ 0. Careful: 0 has one digit.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static int countDigits(int n) {
+    int count = 1;
+    while (n >= 10) {
+        n /= 10;
+        count++;
+    }
+    return count;
+}
+</script></details></div>
+    <div class="pq"><h5>4. Number triangle <span class="diff m">Medium</span></h5><p>Print this with nested loops:</p><pre class="outp">1
+12
+123
+1234</pre>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+for (int row = 1; row <= 4; row++) {
+    for (int col = 1; col <= row; col++) {
+        System.out.print(col);
+    }
+    System.out.println();
+}
+</script></details></div>
+    <div class="pq"><h5>5. How many times? <span class="diff h">Hard</span></h5><p>How many times is <code>"hi"</code> printed?</p>
+<script type="text/x-java">
+for (int i = 0; i < 5; i++) {
+    for (int j = i; j < 5; j++) {
+        System.out.print("hi");
+    }
+}
+</script>
+      <details><summary>Solution</summary><p>When i = 0 the inner loop runs 5 times, then 4, 3, 2, 1. Total 5 + 4 + 3 + 2 + 1 = <b>15</b> = 5 × 6 / 2.</p></details></div>
+  </div>
+  <div class="lvl" id="loops-q"><span class="n">?</span><div><h3>Check yourself</h3><p>Predict before you click</p></div></div>
+  <div class="qz" data-quiz="loops"></div>
+  <p class="hint-r" style="margin-top:14px"><b>Want a lot more practice on this unit?</b> <a href="#bank2">Open the Unit 2 question bank (70 questions, practice or exam mode)</a></p>
+</section>

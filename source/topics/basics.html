@@ -1,0 +1,216 @@
+<section class="tab" data-tab="basics" style="--c:var(--cls)">
+  <div class="sec-head"><span class="chip-l">AP Unit 1 · Topics 1.1–1.6</span><h2>Variables &amp; expressions</h2></div>
+  <p class="apnote ap"><b>On the AP exam:</b> Unit 1, Using Objects and Methods. Integer division, <code>%</code> and casting show up in many multiple-choice questions, often hidden inside longer code.</p>
+  <div class="def">
+    <div class="dl">Definition</div>
+    <p class="formal blur">A <b>variable</b> is a named storage location with a declared <b>type</b>. Java's <b>primitive types</b> (<code>int</code>, <code>double</code>, <code>boolean</code>) store their value directly. An <b>expression</b> combines values, variables and operators and evaluates to a single value of a definite type, following precedence rules (<code>* / %</code> before <code>+ -</code>, left to right) and Java's type rules (an <code>int</code> divided by an <code>int</code> gives an <code>int</code>).</p>
+    <div class="dl">In plain words</div>
+    <p class="plain blur">A variable is a labelled box that only accepts one kind of thing. An expression is a small calculation that Java boils down to one value, and the types going in decide the type coming out.</p>
+    <div class="kw"><code>int</code><code>double</code><code>boolean</code><code>declaration</code><code>assignment =</code><code>precedence</code><code>integer division</code><code>% remainder</code><code>casting</code><code>overflow</code><code>+= ++</code><code>Scanner</code></div>
+    <p class="hint-r">Recall mode is on. Say the definition, then click the blurred text to check.</p>
+  </div>
+  <div class="road">
+    <div class="goals"><h4>By the end you can</h4><ul><li>Pick the right type for a value</li><li>Predict whether an expression gives an <code>int</code> or a <code>double</code></li><li>Use <code>%</code> for remainders, even/odd and digits</li><li>Cast and round correctly, and spot overflow</li><li>Tell compile errors, run-time errors and logic errors apart</li><li>Read input with <code>Scanner</code></li></ul></div>
+    <div class="steps"><span class="time">About 15 minutes</span></div>
+  </div>
+
+  <div class="lvl" id="basics-l1"><span class="n">1</span><div><h3>Basics: typed boxes</h3><p>Types, declaring, assigning, and the kinds of errors</p></div></div>
+  <div class="grid2">
+    <div class="card"><h5>The three AP primitive types</h5><ul><li><code>int</code>: whole numbers, about ±2.1 billion</li><li><code>double</code>: numbers with decimals, about 15 significant digits</li><li><code>boolean</code>: <code>true</code> or <code>false</code></li></ul><p>Java has others (<code>char</code>, <code>long</code>...), but the exam focuses on these three. <code>String</code> is not a primitive: it's an object.</p></div>
+    <div class="card"><h5>Declare, assign, use</h5><ul><li><code>int score;</code> declares (creates the box)</li><li><code>score = 90;</code> assigns (puts a value in)</li><li><code>int score = 90;</code> does both</li><li><code>final double TAX = 0.07;</code> is a constant that can't change</li></ul><p><code>=</code> means "store into", not "is equal to". Read <code>x = x + 1</code> as "x becomes x plus 1".</p></div>
+  </div>
+  <h4 class="sub">Three kinds of errors (topic 1.1)</h4>
+  <div class="scroll-x"><table class="cmp">
+    <tr><th>Kind</th><th>When you find out</th><th>Example</th></tr>
+    <tr><td><b>Compile-time</b> (syntax) error</td><td><code>javac</code> refuses to build the program</td><td><code>int x = "five";</code> or a missing <code>;</code></td></tr>
+    <tr><td><b>Run-time</b> error (exception)</td><td>The program crashes while running</td><td><code>int y = 5 / 0;</code> throws <code>ArithmeticException</code></td></tr>
+    <tr><td><b>Logic</b> error</td><td>It runs, but the answer is wrong</td><td>Average written as <code>a + b / 2</code></td></tr>
+  </table></div>
+  <h4 class="sub">Try it: division and remainder</h4>
+  <p class="lead">Type two whole numbers. Predict each row before looking. Try 7 and 2, then −7 and 2, then 5 and 0.</p>
+  <div class="lab">
+    <div class="row"><label class="fld">int a =<input id="dvA" type="number" value="7" style="width:100px"></label><label class="fld">int b =<input id="dvB" type="number" value="2" style="width:100px"></label></div>
+    <div id="dvOut"></div>
+  </div>
+  <div class="think"><b class="t">What % is good for</b><p><code>n % 2 == 0</code> tests for even. <code>n % 10</code> is the last digit and <code>n / 10</code> removes it. <code>n % k == 0</code> means "k divides n". <code>minutes % 60</code> gives the minutes left over after whole hours.</p></div>
+
+  <div class="lvl" id="basics-l2"><span class="n">2</span><div><h3>Going deeper: evaluate like the compiler</h3><p>Precedence, casting, compound assignment, input</p></div></div>
+  <h4 class="sub">Try it: step through an expression</h4>
+  <p class="lead">Pick an expression and predict the final value. Then press <b>Next step</b> to see how Java reduces it one operation at a time.</p>
+  <div class="lab">
+    <div class="row"><label class="fld">expression<select id="exSel"></select></label><button class="btn" id="exNext" type="button">Next step</button><button class="btn ghost" id="exAll" type="button">Show all</button></div>
+    <div class="exsteps" id="exSteps"></div>
+    <div class="msg" id="exNote"></div>
+  </div>
+  <h4 class="sub">Compound assignment</h4>
+<script type="text/x-java" data-title="Shortcuts that update a variable" data-out="10
+2
+0
+1">
+int x = 7;
+x += 3;    System.out.println(x);   // x = x + 3
+x /= 4;    System.out.println(x);   // x = x / 4: int division, 10 / 4 is 2
+x %= 2;    System.out.println(x);   // x = x % 2
+x++;       System.out.println(x);   // x = x + 1  (x-- subtracts 1)
+</script>
+  <h4 class="sub">Casting and rounding</h4>
+  <div class="grid2" style="margin-top:0">
+    <div class="card"><h5>Widening is automatic</h5><p><code>double d = 5;</code> stores <code>5.0</code>. Going from <code>int</code> to <code>double</code> never loses information, so Java does it for you.</p><p>In <code>3 + 2.5</code>, the 3 is widened to 3.0 first.</p></div>
+    <div class="card"><h5>Narrowing needs a cast</h5><p><code>int n = 3.7;</code> doesn't compile. Write <code>int n = (int) 3.7;</code> to get 3: the cast <b>truncates</b>.</p><p>To round a positive number: <code>(int) (x + 0.5)</code>. A negative one: <code>(int) (x - 0.5)</code>.</p></div>
+  </div>
+  <h4 class="sub">Reading input with Scanner (topic 1.4)</h4>
+<script type="text/x-java" data-title="Keyboard input">
+import java.util.Scanner;
+
+Scanner in = new Scanner(System.in);
+System.out.print("Age? ");
+int age = in.nextInt();
+in.nextLine();                    // eat the Enter key left behind by nextInt
+System.out.print("Name? ");
+String name = in.nextLine();      // reads the whole line
+System.out.println(name + " is " + age);
+</script>
+  <div class="think"><b class="t">The nextInt trap</b><p><code>nextInt()</code> reads the number but leaves the Enter (newline) in the input. A <code>nextLine()</code> right after it reads that empty leftover line instead of waiting for the name. The extra <code>in.nextLine();</code> throws it away.</p></div>
+
+  <div class="lvl" id="basics-l3"><span class="n">3</span><div><h3>Under the hood: bits, ranges and precision</h3><p>Why numbers in a computer behave strangely</p></div></div>
+  <div class="grid2">
+    <div class="card"><h5><code>int</code> is 32 bits</h5><p>That gives 2³² patterns, split between negatives and positives: from <code>Integer.MIN_VALUE</code> (−2,147,483,648) to <code>Integer.MAX_VALUE</code> (2,147,483,647). Going past the top <b>wraps around</b> to the most negative number, silently. This is <b>overflow</b>.</p><p>Real example: in 2014 the "Gangnam Style" video got close to 2,147,483,647 views, and YouTube switched its view counter to a 64-bit number.</p></div>
+    <div class="card"><h5><code>double</code> is approximate</h5><p>A <code>double</code> stores numbers in binary, and most decimals (like 0.1) have no exact binary form. Tiny errors appear, so never compare doubles with <code>==</code>. Check that they're close: <code>Math.abs(a - b) &lt; 0.000001</code>.</p></div>
+  </div>
+<script type="text/x-java" data-title="Precision and overflow, live" data-out="0.30000000000000004
+false
+-2147483648">
+System.out.println(0.1 + 0.2);
+System.out.println(0.1 + 0.2 == 0.3);
+System.out.println(Integer.MAX_VALUE + 1);
+</script>
+  <div class="think"><b class="t">College preview</b><p>Integers are stored in "two's complement", and doubles follow the IEEE 754 standard: a sign, an exponent and a fraction, like scientific notation in binary. You'll study both in a computer organisation course. Money in real banking software is usually stored as whole cents (or with <code>BigDecimal</code>), never as a <code>double</code>.</p></div>
+  <!--more-->
+  <div class="lvl" id="basics-m"><span class="n">+</span><div><h3>Master it: more examples and practice</h3><p>Quick reference, worked examples, common fixes and extra problems</p></div></div>
+  <h4 class="sub">Order of operations, in one table</h4>
+  <div class="scroll-x"><table class="cmp">
+<tr><th>Do first</th><th>Operators</th><th>Note</th></tr>
+<tr><td>1</td><td><code>( )</code></td><td>Brackets always win</td></tr>
+<tr><td>2</td><td><code>(int)</code> <code>(double)</code> <code>-x</code> <code>!</code></td><td>A cast grabs only the value right after it</td></tr>
+<tr><td>3</td><td><code>*</code> <code>/</code> <code>%</code></td><td>Left to right</td></tr>
+<tr><td>4</td><td><code>+</code> <code>-</code></td><td>Left to right; <code>+</code> with a String joins</td></tr>
+<tr><td>5</td><td><code>=</code> <code>+=</code> <code>-=</code> <code>*=</code> <code>/=</code> <code>%=</code></td><td>The right side is finished before storing</td></tr>
+</table></div>
+  <h4 class="sub">Worked examples</h4>
+  <p class="lead">Cover the output box, predict it, then check.</p>
+<script type="text/x-java" data-title="Swapping two values needs a third box" data-out="9 5">
+int a = 5;
+int b = 9;
+int temp = a;
+a = b;
+b = temp;
+System.out.println(a + " " + b);
+</script>
+  <p class="lead">Without temp, a = b would destroy the 5 before it could be copied into b. The same three lines appear inside every sorting algorithm.</p>
+<script type="text/x-java" data-title="Peeling digits from a number" data-out="6
+385
+8">
+int n = 3856;
+System.out.println(n % 10);
+System.out.println(n / 10);
+System.out.println(n / 100 % 10);
+</script>
+  <p class="lead">% 10 reads the last digit and / 10 removes it. To read the hundreds digit, remove two digits first, then read the last one.</p>
+<script type="text/x-java" data-title="Compound assignment with a double on the right" data-out="9">
+int total = 7;
+total += 2.9;
+System.out.println(total);
+</script>
+  <p class="lead">total += 2.9 works like total = (int) (total + 2.9). The result 9.9 is cut to 9. Writing total = total + 2.9 would not compile.</p>
+  <h4 class="sub">Common mistakes and their fixes</h4>
+  <div class="grid2" style="margin-top:0">
+<div><script type="text/x-java" data-title="Mistake" data-tone="bad">
+double half = 1 / 2;          // 0.0
+</script></div>
+<div><script type="text/x-java" data-title="Fix" data-tone="good">
+double half = 1.0 / 2;        // 0.5
+</script></div>
+  </div>
+  <p class="lead">Both numbers in 1 / 2 are ints, so Java divides first and only then stores the result in a double.</p>
+  <div class="grid2" style="margin-top:0">
+<div><script type="text/x-java" data-title="Mistake" data-tone="bad">
+int cents = price * 100;      // price is a double: will not compile
+</script></div>
+<div><script type="text/x-java" data-title="Fix" data-tone="good">
+int cents = (int) (price * 100 + 0.5);
+</script></div>
+  </div>
+  <p class="lead">A double never goes into an int without a cast. Add 0.5 first to round a positive value.</p>
+  <h4 class="sub">Extra practice problems</h4>
+  <div class="prac">
+    <div class="pq"><h5>Change machine <span class="diff m">Medium</span></h5><p>Given <code>int cents = 289;</code> print the number of quarters, dimes, nickels and pennies using the fewest coins, separated by spaces.</p>
+      <details><summary>Hint</summary><p>Take the biggest coin first, then keep only the remainder with <code>%=</code>.</p></details>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+int quarters = cents / 25;
+cents %= 25;
+int dimes = cents / 10;
+cents %= 10;
+int nickels = cents / 5;
+int pennies = cents % 5;
+System.out.println(quarters + " " + dimes + " " + nickels + " " + pennies);
+</script></details></div>
+    <div class="pq"><h5>Last two digits swapped <span class="diff m">Medium</span></h5><p>Given a positive <code>int n</code> with at least two digits, store in <code>result</code> the number with its last two digits swapped (4271 becomes 4217).</p>
+      <details><summary>Hint</summary><p>Separate the front part (<code>n / 100</code>) from the last two digits.</p></details>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+int ones = n % 10;
+int tens = n / 10 % 10;
+int result = n / 100 * 100 + ones * 10 + tens;
+</script></details></div>
+  </div>
+<!--/more-->
+  <h4 class="sub">Exam traps</h4>
+  <ul class="traps">
+    <li><code>7 / 2</code> is <code>3</code>, not <code>3.5</code>. Both operands are ints.</li>
+    <li><code>(double) (7 / 2)</code> is <code>3.0</code>: the division already threw the .5 away. <code>(double) 7 / 2</code> is <code>3.5</code>.</li>
+    <li>Casting to <code>int</code> truncates: <code>(int) 3.99</code> is <code>3</code>.</li>
+    <li><code>x /= 2</code> with an <code>int x</code> is integer division.</li>
+    <li>Overflow gives a wrong number, not an error message.</li>
+    <li><code>%</code> keeps the sign of the left number: <code>-7 % 3</code> is <code>-1</code>.</li>
+    <li><code>"Sum: " + 3 + 4</code> is <code>"Sum: 34"</code>. Use brackets: <code>"Sum: " + (3 + 4)</code>.</li>
+  </ul>
+
+  <div class="lvl" id="basics-p"><span class="n">✎</span><div><h3>Practice problems</h3><p>Write the code on paper or in an editor first, then open the solution</p></div></div>
+  <div class="prac">
+    <div class="pq"><h5>1. Seconds to hours, minutes, seconds <span class="diff e">Easy</span></h5><p>Given <code>int total = 4000;</code>, compute and print <code>1 h 6 min 40 s</code>.</p>
+      <details><summary>Hint</summary><p>Use <code>/ 3600</code> for hours, then <code>%</code> to get what's left.</p></details>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+int hours = total / 3600;           // 1
+int minutes = total % 3600 / 60;    // 400 / 60 = 6
+int seconds = total % 60;           // 40
+System.out.println(hours + " h " + minutes + " min " + seconds + " s");
+</script></details></div>
+    <div class="pq"><h5>2. Average of three test scores <span class="diff e">Easy</span></h5><p>Given <code>int a, b, c</code>, store their exact average in a <code>double</code>.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+double avg = (a + b + c) / 3.0;     // 3.0 forces real division
+// Wrong: (a + b + c) / 3 is int division
+// Wrong: a + b + c / 3.0 divides only c (precedence)
+</script></details></div>
+    <div class="pq"><h5>3. Round to two decimal places <span class="diff m">Medium</span></h5><p>Round a positive <code>double price</code> to 2 decimal places using only casting (so 3.14159 becomes 3.14 and 2.675 becomes about 2.68).</p>
+      <details><summary>Hint</summary><p>Shift the decimal point two places, round to an int, then shift back.</p></details>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+double rounded = (int) (price * 100 + 0.5) / 100.0;
+// 100.0 (not 100) keeps the final division real
+</script></details></div>
+    <div class="pq"><h5>4. Digits of a three-digit number <span class="diff m">Medium</span></h5><p>For <code>int n = 472;</code>, store the hundreds, tens and ones digits in three variables and print their sum (13).</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+int ones = n % 10;          // 2
+int tens = n / 10 % 10;     // 47 % 10 = 7
+int hundreds = n / 100;     // 4
+System.out.println(ones + tens + hundreds);
+</script></details></div>
+  </div>
+  <div class="lvl" id="basics-q"><span class="n">?</span><div><h3>Check yourself</h3><p>Predict before you click</p></div></div>
+  <div class="qz" data-quiz="basics"></div>
+  <p class="hint-r" style="margin-top:14px"><b>Want a lot more practice on this unit?</b> <a href="#bank1">Open the Unit 1 question bank (79 questions, practice or exam mode)</a></p>
+</section>

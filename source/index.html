@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java, visualized: AP Computer Science A study guide</title>
+<meta name="claude:search" content="An interactive study guide covering the whole AP Computer Science A Java course plus object-oriented programming for college. Topics are grouped by AP unit (variables, methods, Strings, conditions, loops, classes, arrays, ArrayList, 2D arrays, files, recursion) with definitions, three levels per topic, step-through memory and algorithm demos, practice problems with hidden solutions, quizzes, a free-response practice lab and a study plan. Also known as an AP CSA review site, Java cheat sheet or tutorial.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=12">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <button class="tbtn menu" id="menuBtn" aria-controls="side" aria-expanded="false" aria-label="Open topic menu">&#9776; Topics</button>
+    <div class="brand">Java, visualized<small>AP CS A and OOP</small></div>
+    <div class="sp"></div>
+    <span class="prog" id="prog"></span>
+    <button class="tbtn" id="recallBtn" aria-pressed="false" title="Blurs each definition so you can say it from memory first">Recall mode</button>
+  </div>
+</header>
+<div class="shell">
+  <aside class="side" id="side" aria-label="Topic index"><nav aria-label="Topics" id="nav"></nav></aside>
+  <div class="scrim" id="scrim"></div>
+  <main id="main">
+    <section class="tab" style="--c:var(--acc)"><div class="sec-head"><h2>Loading the study guide…</h2></div><p class="lead">This takes a second or two.</p></section>
+  </main>
+</div>
+<script src="js/engine.js?v=12"></script>
+<script src="js/app.js?v=12"></script>
+</body>
+</html>

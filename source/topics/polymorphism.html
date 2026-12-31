@@ -1,0 +1,149 @@
+<section class="tab" data-tab="polymorphism" style="--c:var(--pol)">
+  <div class="sec-head"><span class="chip-l">Pillar 3</span><h2>Polymorphism</h2></div>
+  <p class="apnote col"><b>College prep:</b> not tested on the AP CS A exam from 2025-26. Essential in college and interviews.</p>
+  <div class="def">
+    <div class="dl">Definition</div>
+    <p class="formal blur"><b>Polymorphism</b> ("many forms") is the ability of one piece of code, such as a variable of a supertype or a single method call, to work with objects of many different classes, with each object responding in its own way. Java has two kinds: <b>compile-time polymorphism</b> (method overloading, chosen by the compiler) and <b>run-time polymorphism</b> (method overriding, chosen by the JVM through dynamic dispatch).</p>
+    <div class="dl">In plain words</div>
+    <p class="plain blur">You write <code>a.makeSound()</code> once. Whether it barks, meows or moos depends on which object <code>a</code> actually points to when the line runs.</p>
+    <div class="kw"><code>reference type</code><code>object type</code><code>overriding</code><code>overloading</code><code>dynamic dispatch</code><code>upcast / downcast</code><code>instanceof</code></div>
+    <p class="hint-r">Recall mode is on. Say the definition, then click the blurred text to check.</p>
+  </div>
+  <div class="road">
+    <div class="goals"><h4>By the end you can</h4><ul><li>Predict what compiles and what runs for <code>Parent p = new Child()</code></li><li>Upcast and downcast safely with <code>instanceof</code></li><li>Explain dynamic dispatch</li><li>Name what is <b>not</b> polymorphic: fields, static methods, overloads</li><li>Explain why polymorphism beats long <code>if/else</code> chains</li></ul></div>
+    <div class="steps"><span class="time">About 15 minutes</span></div>
+  </div>
+
+  <div class="lvl" id="polymorphism-l1"><span class="n">1</span><div><h3>Basics: one call, many behaviours</h3><p>The two golden rules</p></div></div>
+  <div class="grid2">
+    <div class="card"><h5>Real-life picture</h5><p>One "Play" button on a universal remote. Point it at a TV, a speaker or a games console and the same press does something different. The button doesn't need to know which device it's talking to.</p></div>
+    <div class="card"><h5>Two golden rules for <code>Animal a = new Dog();</code></h5><ul><li><b>Compile time</b>: the compiler checks the <b>reference type</b> (left side, <code>Animal</code>). It decides what you're <i>allowed</i> to call.</li><li><b>Run time</b>: the JVM uses the <b>object type</b> (right side, <code>Dog</code>). It decides which version <i>actually runs</i>.</li></ul></div>
+  </div>
+  <h4 class="sub">Try it: be the compiler, then the JVM</h4>
+  <p class="lead">Choose the variable's type, the real object and a method. Predict both answers before looking.</p>
+  <div class="lab">
+    <div class="row">
+      <label class="fld">reference type<select id="pRef"><option>Animal</option><option>Dog</option></select></label>
+      <label class="fld">new object<select id="pObj"><option>Animal</option><option selected>Dog</option><option>Cat</option><option>Puppy</option></select></label>
+      <label class="fld">method call<select id="pMeth"><option>makeSound</option><option>eat</option><option>fetch</option><option>purr</option><option>chewShoes</option></select></label>
+    </div>
+    <div class="code nonum" id="pCode"></div>
+    <div class="res"><div class="phase" id="pCompile"></div><div class="phase" id="pRun"></div></div>
+    <div id="pTip" class="msg" hidden></div>
+  </div>
+  <h4 class="sub">One loop, many behaviours</h4>
+  <div class="lab">
+    <div class="code nonum" id="zooCode"></div>
+    <div class="row"><button class="btn" id="zooRun">Run the loop</button><button class="btn ghost" id="zooClear">Clear</button></div>
+    <div class="zoo" id="zooOut"></div>
+  </div>
+
+  <div class="lvl" id="polymorphism-l2"><span class="n">2</span><div><h3>Going deeper: casting, <code>instanceof</code>, overloading</h3><p>Moving between types safely</p></div></div>
+  <h4 class="sub">Follow one call step by step</h4>
+  <div id="stepPoly"></div>
+  <h4 class="sub">Upcasting and downcasting</h4>
+<script type="text/x-java" data-title="Casting between types">
+Animal a = new Dog();     // UPCAST: automatic and always safe (a Dog is an Animal)
+a.fetch();                // compile error: Animal has no fetch()
+
+Dog d = (Dog) a;          // DOWNCAST: you promise the compiler it's really a Dog
+d.fetch();                // fine
+
+Cat c = (Cat) a;          // compiles (a Cat is an Animal)...
+                          // ...but throws ClassCastException at run time
+
+if (a instanceof Dog) {   // check first, then cast
+    ((Dog) a).fetch();
+}
+</script>
+  <p><b>Newer Java (16+, outside the AP subset):</b> <code>if (a instanceof Dog d) { d.fetch(); }</code> checks and casts in one step.</p>
+  <h4 class="sub">Polymorphic parameters</h4>
+<script type="text/x-java" data-title="One method works for every kind of Animal, even ones not written yet">
+static void feedAll(Animal[] pets) {
+    for (Animal p : pets) {
+        p.eat();          // each pet eats its own way
+    }
+}
+// feedAll(new Animal[]{ new Dog(), new Cat(), new Puppy() });
+</script>
+  <h4 class="sub">Overriding vs overloading</h4>
+  <div class="scroll-x"><table class="cmp">
+    <tr><th></th><th>Overriding (run-time polymorphism)</th><th>Overloading (compile-time polymorphism)</th></tr>
+    <tr><td><b>Where</b></td><td>Subclass replaces a parent method</td><td>Usually the same class, same name</td></tr>
+    <tr><td><b>Signature</b></td><td>Same name and same parameter list</td><td>Same name, <b>different</b> parameter list</td></tr>
+    <tr><td><b>Chosen by</b></td><td>The JVM, at <b>run time</b>, from the object's real class</td><td>The compiler, at <b>compile time</b>, from the declared argument types</td></tr>
+    <tr><td><b>Example</b></td><td><code>Dog.makeSound()</code> replaces <code>Animal.makeSound()</code></td><td><code>add(int, int)</code> and <code>add(double, double)</code></td></tr>
+  </table></div>
+
+  <div class="lvl" id="polymorphism-l3"><span class="n">3</span><div><h3>Under the hood: dynamic dispatch</h3><p>How the JVM picks the method, and what it doesn't pick</p></div></div>
+  <div class="grid2">
+    <div class="card"><h5>Dynamic dispatch</h5><p>Every object's header records its real class. Each class has a <b>method table</b> (often called a vtable) listing which code to run for each method. A Dog's table points <code>makeSound</code> at Dog's code and <code>eat</code> at Animal's code. A call follows the object to its table and jumps: one fast lookup, no searching.</p></div>
+    <div class="card"><h5>Bound at compile time instead</h5><p><code>static</code>, <code>private</code> and <code>final</code> methods can't be overridden, so the compiler can decide which one runs. The same is true for choosing <b>which overload</b> to call, and for <b>fields</b>.</p></div>
+  </div>
+  <h4 class="sub">Fields are not polymorphic</h4>
+<script type="text/x-java" data-title="Field hiding vs method overriding" data-out="A
+B">
+class A { String id = "A";  String who() { return "A"; } }
+class B extends A { String id = "B";  String who() { return "B"; } }
+
+A x = new B();
+print(x.id);      // field: chosen by the REFERENCE type (A)
+print(x.who());   // method: chosen by the OBJECT type (B)
+</script>
+<script type="text/x-java" data-title="Overloads are picked from the declared type" data-out="Object
+String">
+static void show(Object o) { print("Object"); }
+static void show(String s) { print("String"); }
+
+Object o = "hi";   // really a String, but declared as Object
+show(o);           // compiler only knows "Object", so picks show(Object)
+show("hi");
+</script>
+  <h4 class="sub">Why it matters: code that's open for extension</h4>
+  <div class="grid2" style="margin-top:0">
+<script type="text/x-java" data-title="Without polymorphism" data-tone="bad">
+void speak(Animal a) {
+    if (a instanceof Dog)      print("Woof");
+    else if (a instanceof Cat) print("Meow");
+    else if (a instanceof Cow) print("Moo");
+    // Add a Duck? Edit this method.
+    // And every other one like it.
+}
+</script>
+<script type="text/x-java" data-title="With polymorphism" data-tone="good">
+void speak(Animal a) {
+    a.makeSound();
+}
+// Add a Duck? Write class Duck with
+// its own makeSound(). Change nothing here.
+</script>
+  </div>
+  <div class="think"><b class="t">Big idea for college</b><p>This is the <b>open/closed principle</b>: code should be open for extension (new subclasses) but closed for modification (no edits to working code). Polymorphism is the tool that makes it possible, and it is the reason big programs like Minecraft mods or Android apps can plug in new types.</p></div>
+  <!--more-->
+  <div class="lvl" id="polymorphism-m"><span class="n">+</span><div><h3>Master it: more examples and practice</h3><p>Quick reference, worked examples, common fixes and extra problems</p></div></div>
+  <h4 class="sub">Worked examples</h4>
+  <p class="lead">Cover the output box, predict it, then check.</p>
+<script type="text/x-java" data-title="One array, different behaviour" data-out="shape circle ">
+public static class Shape {
+    public String name() { return "shape"; }
+}
+public static class Circle extends Shape {
+    @Override
+    public String name() { return "circle"; }
+}
+// in main:
+Shape[] all = { new Shape(), new Circle() };
+for (Shape s : all) System.out.print(s.name() + " ");
+</script>
+  <p class="lead">The variable type is Shape both times. The object decides which method runs.</p>
+<!--/more-->
+  <h4 class="sub">Exam traps</h4>
+  <ul class="traps">
+    <li>The compiler can't see the real object. <code>a.fetch()</code> fails if <code>a</code> is declared <code>Animal</code>, even when it holds a Dog.</li>
+    <li>A bad downcast <b>compiles</b> but crashes at run time with <code>ClassCastException</code>.</li>
+    <li>Fields and <code>static</code> methods follow the reference type; only instance methods are polymorphic.</li>
+    <li>Changing only the return type is not overloading. It's a compile error.</li>
+  </ul>
+  <div class="lvl" id="polymorphism-q"><span class="n">?</span><div><h3>Check yourself</h3><p>Predict before you click</p></div></div>
+  <div class="qz" data-quiz="polymorphism"></div>
+</section>

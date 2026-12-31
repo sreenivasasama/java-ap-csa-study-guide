@@ -1,0 +1,158 @@
+<section class="tab" data-tab="abstraction" style="--c:var(--abs)">
+  <div class="sec-head"><span class="chip-l">Pillar 4</span><h2>Abstraction</h2></div>
+  <p class="apnote col"><b>College prep:</b> abstract classes and interfaces aren't on the AP CS A exam. The idea of abstraction runs through all of computer science.</p>
+  <div class="def">
+    <div class="dl">Definition</div>
+    <p class="formal blur"><b>Abstraction</b> is modelling only the essential features of something and hiding the implementation details, so that other code depends on <b>what</b> an object can do (its interface) rather than <b>how</b> it does it. In Java you express abstraction with <b>abstract classes</b> and <b>interfaces</b>, which declare methods that concrete subclasses must implement.</p>
+    <div class="dl">In plain words</div>
+    <p class="plain blur">Decide what every kind of thing must be able to do, write that down as a contract, and let each kind fill in its own details. Users of the contract never need the details.</p>
+    <div class="kw"><code>abstract class</code><code>abstract method</code><code>interface</code><code>implements</code><code>contract</code><code>Comparable</code><code>default method</code></div>
+    <p class="hint-r">Recall mode is on. Say the definition, then click the blurred text to check.</p>
+  </div>
+  <div class="road">
+    <div class="goals"><h4>By the end you can</h4><ul><li>Write an abstract class and an interface, and say when to use each</li><li>Use a concrete method that calls an abstract one (template method)</li><li>Implement <code>Comparable</code> so <code>Arrays.sort</code> works on your class</li><li>Explain "program to an interface"</li><li>Tell abstraction apart from encapsulation</li></ul></div>
+    <div class="steps"><span class="time">About 15 minutes</span></div>
+  </div>
+
+  <div class="lvl" id="abstraction-l1"><span class="n">1</span><div><h3>Basics: what, not how</h3><p>Contracts that subclasses must fulfil</p></div></div>
+  <div class="grid2">
+    <div class="card"><h5>Real-life picture</h5><p>A car dashboard. Steering wheel, pedals, gear stick. You can drive a petrol car, a hybrid or an electric car the same way, even though the engines inside are completely different. The controls are the abstraction.</p></div>
+    <div class="card"><h5>Two tools</h5><ul><li><code>abstract class</code>: a half-finished blueprint. It can have real code, but you can't create it with <code>new</code>.</li><li><code>interface</code>: a pure promise, a list of methods a class guarantees to provide.</li></ul></div>
+  </div>
+  <h4 class="sub">Try it: shapes that must know their area</h4>
+  <p class="lead"><code>Shape</code> promises <code>area()</code>. Each shape decides how. Move the sliders, then try to break the contract.</p>
+  <div class="lab">
+    <div class="split">
+      <div class="code" id="absCode"></div>
+      <div class="shapes"><svg id="absSvg" viewBox="0 0 360 130" role="img" aria-label="A circle, a rectangle and a triangle sized by the sliders"></svg></div>
+    </div>
+    <div class="sliders">
+      <label>Circle radius <input type="range" id="sR" min="8" max="50" value="30"></label>
+      <label>Rectangle width <input type="range" id="sW" min="8" max="50" value="40"></label>
+      <label>Rectangle height <input type="range" id="sH" min="8" max="50" value="24"></label>
+      <label>Triangle base &amp; height <input type="range" id="sT" min="8" max="50" value="36"></label>
+    </div>
+    <div class="ar" id="absAreas"></div>
+    <div class="row">
+      <button class="btn warn" id="absNew">new Shape()</button>
+      <label class="done" style="font-weight:600"><input type="checkbox" id="absDel"> delete <code>area()</code> from Circle</label>
+    </div>
+    <div class="msg" id="absMsg">The total is computed with one loop over a <code>Shape[]</code>, without caring which kind each shape is.</div>
+  </div>
+
+  <div class="lvl" id="abstraction-l2"><span class="n">2</span><div><h3>Going deeper: abstract classes and interfaces in action</h3><p>Template methods, Comparable, many interfaces</p></div></div>
+  <h4 class="sub">An abstract class can have real code that relies on the abstract parts</h4>
+<script type="text/x-java" data-title="Template method pattern" data-out="Circle with area 79">
+abstract class Shape {
+    private String label;
+    public Shape(String label) { this.label = label; }  // yes, abstract classes have constructors
+
+    public abstract double area();                       // no body: each subclass must write it
+
+    public String describe() {                           // finished code that USES area()
+        return label + " with area " + Math.round(area());
+    }
+}
+class Circle extends Shape {
+    private double r;
+    public Circle(double r) { super("Circle"); this.r = r; }
+    public double area() { return Math.PI * r * r; }
+}
+// print(new Circle(5).describe());
+</script>
+  <div class="think"><b class="t">Think it through</b><p><code>describe()</code> is written once in <code>Shape</code>, before any Circle exists. When it calls <code>area()</code>, polymorphism sends that call to Circle's version at run time. Abstraction and polymorphism work as a team.</p></div>
+  <h4 class="sub">Interfaces you'll meet everywhere: <code>Comparable</code></h4>
+<script type="text/x-java" data-title="Teach Java how to sort YOUR objects">
+public class Student implements Comparable<Student> {
+    private String name;
+    private double gpa;
+
+    // the contract: return negative, zero or positive
+    public int compareTo(Student other) {
+        return Double.compare(this.gpa, other.gpa);
+    }
+}
+
+Student[] team = { ... };
+Arrays.sort(team);   // sort() was written years ago; it only knows "Comparable",
+                     // so it works on your brand-new Student class
+</script>
+  <h4 class="sub">One parent class, many interfaces</h4>
+<script type="text/x-java" data-title="A Duck is an Animal that can fly and swim">
+interface Flyable  { void fly(); }
+interface Swimmable { void swim(); }
+
+class Duck extends Animal implements Flyable, Swimmable {
+    public void fly()  { print("flap flap"); }   // must be public
+    public void swim() { print("paddle"); }
+}
+
+Flyable f = new Duck();
+f.fly();      // fine
+f.swim();     // compile error: as far as the compiler knows, f can only fly
+</script>
+  <h4 class="sub">Abstract class vs interface</h4>
+  <div class="scroll-x"><table class="cmp">
+    <tr><th></th><th>abstract class</th><th>interface</th></tr>
+    <tr><td><b>Think</b></td><td>Half-finished blueprint (is-a)</td><td>Capability or contract (can-do)</td></tr>
+    <tr><td><b>Keyword</b></td><td><code>extends</code>, only one</td><td><code>implements</code>, as many as you like</td></tr>
+    <tr><td><b>Can contain</b></td><td>Fields, constructors, finished methods and abstract methods</td><td>Method signatures, constants, and (Java 8+) <code>default</code> methods with a body</td></tr>
+    <tr><td><b>Use when</b></td><td>Subclasses share real code and state</td><td>Unrelated classes share an ability (<code>Comparable</code>, <code>Runnable</code>)</td></tr>
+  </table></div>
+
+  <div class="lvl" id="abstraction-l3"><span class="n">3</span><div><h3>Under the hood: programming to an interface</h3><p>How large programs stay changeable</p></div></div>
+  <h4 class="sub">Program to an interface, not an implementation</h4>
+<script type="text/x-java" data-title="Declare the variable as the abstraction">
+List<String> names = new ArrayList<>();   // variable type: the interface List
+names.add("Arjun");
+names.add("Maya");
+
+// Later you need fast inserts at the front? Change ONE word:
+List<String> names = new LinkedList<>();
+// every line that uses names still compiles, because it only relied on List
+</script>
+  <h4 class="sub">You live on layers of abstraction</h4>
+  <p>When you write <code>System.out.println("hi")</code>, you rely on several layers, each hiding the one below:</p>
+  <div class="layers">
+    <div style="--d:1">Your code: <code>System.out.println("hi")</code></div>
+    <div style="--d:2">Java library: <code>PrintStream</code> turns characters into bytes</div>
+    <div style="--d:3">JVM: asks the operating system to write bytes</div>
+    <div style="--d:4">Operating system: sends them to the terminal window</div>
+    <div style="--d:5">Hardware: pixels light up on the screen</div>
+  </div>
+  <p style="margin-top:12px">Nobody can hold the whole stack in their head. Abstraction is how programmers manage complexity.</p>
+  <h4 class="sub">Abstraction vs encapsulation</h4>
+  <div class="scroll-x"><table class="cmp">
+    <tr><th></th><th>Abstraction</th><th>Encapsulation</th></tr>
+    <tr><td><b>Question</b></td><td>What should users see?</td><td>How do we protect the data?</td></tr>
+    <tr><td><b>Level</b></td><td>Design: choosing the right interface</td><td>Implementation: hiding fields behind methods</td></tr>
+    <tr><td><b>Java tools</b></td><td><code>abstract</code>, <code>interface</code></td><td><code>private</code>, getters, setters</td></tr>
+    <tr><td><b>Car example</b></td><td>The dashboard: just wheel and pedals</td><td>The locked hood: you can't touch the engine</td></tr>
+  </table></div>
+  <!--more-->
+  <div class="lvl" id="abstraction-m"><span class="n">+</span><div><h3>Master it: more examples and practice</h3><p>Quick reference, worked examples, common fixes and extra problems</p></div></div>
+  <h4 class="sub">Worked examples</h4>
+  <p class="lead">Cover the output box, predict it, then check.</p>
+<script type="text/x-java" data-title="An interface is a promise" data-out="Good day, Sam">
+interface Greeter {
+    String greet(String name);
+}
+public static class Polite implements Greeter {
+    public String greet(String name) { return "Good day, " + name; }
+}
+// in main:
+Greeter g = new Polite();
+System.out.println(g.greet("Sam"));
+</script>
+  <p class="lead">Code that uses a Greeter does not care which class provides the greeting.</p>
+<!--/more-->
+  <h4 class="sub">Exam traps</h4>
+  <ul class="traps">
+    <li><code>Shape s = new Circle(5);</code> is fine. The <b>variable</b> may be abstract; the <b>object</b> may not.</li>
+    <li>Interface methods are automatically <code>public</code>. The implementing method must be <code>public</code> too, or it won't compile.</li>
+    <li>A class that skips an abstract method must itself be declared <code>abstract</code>.</li>
+    <li>An abstract class <b>can</b> have a constructor. It runs when a subclass calls <code>super(...)</code>.</li>
+  </ul>
+  <div class="lvl" id="abstraction-q"><span class="n">?</span><div><h3>Check yourself</h3><p>Predict before you click</p></div></div>
+  <div class="qz" data-quiz="abstraction"></div>
+</section>

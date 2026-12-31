@@ -1,0 +1,262 @@
+<section class="tab" data-tab="grid" style="--c:var(--grd)">
+  <div class="sec-head"><span class="chip-l">Data structures</span><h2>2D arrays</h2></div>
+  <p class="apnote ap"><b>On the AP exam:</b> Unit 4, Data Collections. Expect at least one 2D array free-response question.</p>
+  <div class="def">
+    <div class="dl">Definition</div>
+    <p class="formal blur">A <b>2D array</b> is an array whose elements are themselves arrays, used to store a table of <b>rows</b> and <b>columns</b>. <code>grid[r][c]</code> is the value in row <code>r</code>, column <code>c</code>. <code>grid.length</code> is the number of rows, and <code>grid[r].length</code> is the number of columns in row <code>r</code>.</p>
+    <div class="dl">In plain words</div>
+    <p class="plain blur">A seating chart. First say the row, then the seat. Row 0 is the top row and column 0 is the left edge.</p>
+    <div class="kw"><code>int[][]</code><code>new int[rows][cols]</code><code>grid[r][c]</code><code>grid.length</code><code>grid[0].length</code><code>row-major</code><code>column-major</code><code>jagged</code></div>
+    <p class="hint-r">Recall mode is on. Say the definition, then click the blurred text to check.</p>
+  </div>
+  <div class="road">
+    <div class="goals"><h4>By the end you can</h4><ul><li>Read and write any cell with <code>grid[r][c]</code></li><li>Say which length gives rows and which gives columns</li><li>Write row-major and column-major loops</li><li>Solve grid problems: totals, max with its location, neighbours</li><li>Explain that a 2D array is an array of arrays, including jagged ones</li></ul></div>
+    <div class="steps"><span class="time">About 12 minutes</span></div>
+  </div>
+
+  <div class="lvl" id="grid-l1"><span class="n">1</span><div><h3>Basics: rows and columns</h3><p>Row first, then column</p></div></div>
+  <div class="grid2">
+    <div class="card"><h5>You already know grids</h5><p>A spreadsheet, a chessboard (8 × 8), tic-tac-toe (3 × 3), a cinema seating chart, and every photo you take: a grid of pixels, <code>pixels[row][col]</code>.</p></div>
+    <div class="card"><h5>Creating one</h5><ul><li><code>int[][] g = new int[4][5];</code> gives 4 rows and 5 columns, all 0</li><li><code>int[][] g = {{1, 2, 3}, {4, 5, 6}};</code> gives 2 rows and 3 columns: each inner <code>{...}</code> is a row</li></ul></div>
+  </div>
+<script type="text/x-java" data-title="Lengths and indexing" data-out="4
+2
+3">
+int[][] small = { {1, 2, 3},
+                  {4, 5, 6} };
+System.out.println(small[1][0]);      // row 1, column 0
+System.out.println(small.length);     // number of ROWS
+System.out.println(small[0].length);  // number of COLUMNS (length of row 0)
+</script>
+  <h4 class="sub">Try it: grid explorer</h4>
+  <p class="lead">Click any cell. Switch to <b>Neighbours</b> and click a corner, an edge and a middle cell. Then watch the two ways to walk the grid.</p>
+  <div class="lab">
+    <div class="row">
+      <div class="switch" role="group" aria-label="Click mode"><button type="button" id="gxPick" aria-pressed="true">Pick a cell</button><button type="button" id="gxNb" aria-pressed="false">Neighbours</button></div>
+      <button class="btn ghost" id="gxRow" type="button">Walk row-major</button>
+      <button class="btn ghost" id="gxCol" type="button">Walk column-major</button>
+    </div>
+    <div class="split" style="grid-template-columns:auto minmax(0,1fr);align-items:start">
+      <div><div id="gx"></div><div class="vars" style="margin-top:6px"><span>grid.length = <b>4</b> (rows)</span><span>grid[0].length = <b>5</b> (columns)</span></div></div>
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:0"><div class="msg" id="gxInfo"></div><div class="code" id="gxCode"></div></div>
+    </div>
+  </div>
+
+  <div class="lvl" id="grid-l2"><span class="n">2</span><div><h3>Going deeper: grid algorithms</h3><p>Nested loops with a purpose</p></div></div>
+  <p class="lead">Predict the answer, then step through. Enter your own grid with rows separated by <code>/</code>, for example <code>1 2 / 3 4</code>.</p>
+  <div id="trGrid"></div>
+  <h4 class="sub">Neighbours and bounds checks (Minesweeper, Game of Life)</h4>
+<script type="text/x-java" data-title="Count the real neighbours of grid[r][c]">
+int count = 0;
+for (int dr = -1; dr <= 1; dr++) {
+    for (int dc = -1; dc <= 1; dc++) {
+        int nr = r + dr, nc = c + dc;
+        boolean inside = nr >= 0 && nr < grid.length
+                      && nc >= 0 && nc < grid[0].length;
+        if (inside && !(dr == 0 && dc == 0)) {   // skip the cell itself
+            count++;                              // grid[nr][nc] is safe to use
+        }
+    }
+}
+</script>
+  <div class="think"><b class="t">Why the order of the check matters</b><p>If you write <code>if (nr &gt;= 0 &amp;&amp; nr &lt; grid.length &amp;&amp; grid[nr][0] == 1)</code>, Java stops at the first <code>false</code> (short-circuit evaluation). So the bounds checks must come <b>before</b> the array access, or an edge cell crashes the program.</p></div>
+<script type="text/x-java" data-title="for-each over a 2D array: each element of grid is a whole row">
+int total = 0;
+for (int[] row : grid) {        // row is an int[]
+    for (int value : row) {     // value is an int
+        total += value;
+    }
+}
+</script>
+
+  <div class="lvl" id="grid-l3"><span class="n">3</span><div><h3>Under the hood: an array of arrays</h3><p>What <code>new int[2][3]</code> really builds</p></div></div>
+  <div id="stepGrid"></div>
+  <h4 class="sub">Jagged arrays: rows of different lengths</h4>
+<script type="text/x-java" data-title="Pascal's triangle: row r has r + 1 slots" data-out="1
+1 1
+1 2 1
+1 3 3 1
+1 4 6 4 1">
+int[][] tri = new int[5][];               // 5 rows, none created yet
+for (int r = 0; r < tri.length; r++) {
+    tri[r] = new int[r + 1];               // build row r
+    tri[r][0] = 1;
+    tri[r][r] = 1;
+    for (int c = 1; c < r; c++) {
+        tri[r][c] = tri[r - 1][c - 1] + tri[r - 1][c];
+    }
+}
+// printing each row gives:
+</script>
+  <div class="grid2">
+    <div class="card"><h5>Swapping rows is cheap</h5><p><code>int[] t = g[0]; g[0] = g[1]; g[1] = t;</code> swaps two <b>references</b>. Not a single number is copied, however long the rows are.</p></div>
+    <div class="card"><h5>The shallow-copy trap</h5><p><code>g.clone()</code> copies only the outer array, so both grids still share the same rows. A real (deep) copy clones every row: <code>copy[r] = g[r].clone();</code></p></div>
+  </div>
+  <div class="think"><b class="t">College preview: why row-major is faster</b><p>Each row's numbers sit side by side in memory, and the CPU fetches nearby memory in chunks (its cache). Walking row by row uses every number in each chunk; walking column by column jumps to a different row each step. Same Big-O, but on large grids column-major can be several times slower. You'll meet this in a computer architecture course.</p></div>
+  <!--more-->
+  <div class="lvl" id="grid-m"><span class="n">+</span><div><h3>Master it: more examples and practice</h3><p>Quick reference, worked examples, common fixes and extra problems</p></div></div>
+  <h4 class="sub">Lengths and loop headers</h4>
+  <div class="scroll-x"><table class="cmp">
+<tr><th>For <code>int[][] g = new int[3][5];</code></th><th>Value or code</th></tr>
+<tr><td>Number of rows</td><td><code>g.length</code> is 3</td></tr>
+<tr><td>Number of columns</td><td><code>g[0].length</code> is 5</td></tr>
+<tr><td>Last element</td><td><code>g[g.length - 1][g[0].length - 1]</code></td></tr>
+<tr><td>Row-major</td><td>outer loop rows, inner loop columns</td></tr>
+<tr><td>Column-major</td><td>outer loop columns, inner loop rows</td></tr>
+<tr><td>Main diagonal (square grid)</td><td><code>g[i][i]</code></td></tr>
+<tr><td>Other diagonal</td><td><code>g[i][g.length - 1 - i]</code></td></tr>
+</table></div>
+  <h4 class="sub">Worked examples</h4>
+  <p class="lead">Cover the output box, predict it, then check.</p>
+<script type="text/x-java" data-title="Row-major versus column-major order" data-out="123456
+142536">
+int[][] g = { {1, 2, 3}, {4, 5, 6} };
+for (int r = 0; r < g.length; r++) {
+    for (int c = 0; c < g[0].length; c++) System.out.print(g[r][c]);
+}
+System.out.println();
+for (int c = 0; c < g[0].length; c++) {
+    for (int r = 0; r < g.length; r++) System.out.print(g[r][c]);
+}
+</script>
+  <p class="lead">The access is still g[row][column]. Only the loop order changes.</p>
+<script type="text/x-java" data-title="One row is an ordinary array" data-out="9
+13
+7">
+int[][] g = { {2, 7}, {9, 4}, {6, 1} };
+for (int[] row : g) {
+    int sum = 0;
+    for (int v : row) sum += v;
+    System.out.println(sum);
+}
+</script>
+  <p class="lead">In a for-each over a 2D array, each item is a whole row of type int[].</p>
+  <h4 class="sub">Common mistakes and their fixes</h4>
+  <div class="grid2" style="margin-top:0">
+<div><script type="text/x-java" data-title="Mistake" data-tone="bad">
+for (int c = 0; c < g.length; c++)        // that is the row count
+</script></div>
+<div><script type="text/x-java" data-title="Fix" data-tone="good">
+for (int c = 0; c < g[0].length; c++)
+</script></div>
+  </div>
+  <p class="lead">The two lengths differ whenever the grid is not square.</p>
+  <div class="grid2" style="margin-top:0">
+<div><script type="text/x-java" data-title="Mistake" data-tone="bad">
+int total = 0;
+for (int r = 0; r < g.length; r++) {
+    for (int c = 0; c < g[0].length; c++) total += g[r][c];
+    System.out.println(total);          // running total, not a row sum
+}
+</script></div>
+<div><script type="text/x-java" data-title="Fix" data-tone="good">
+for (int r = 0; r < g.length; r++) {
+    int rowSum = 0;
+    for (int c = 0; c < g[0].length; c++) rowSum += g[r][c];
+    System.out.println(rowSum);
+}
+</script></div>
+  </div>
+  <p class="lead">Declare the per-row total inside the outer loop so it restarts for each row.</p>
+  <h4 class="sub">Extra practice problems</h4>
+  <div class="prac">
+    <div class="pq"><h5>Column sum <span class="diff e">Easy</span></h5><p>Write <code>public static int colSum(int[][] g, int col)</code>.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static int colSum(int[][] g, int col) {
+    int sum = 0;
+    for (int r = 0; r < g.length; r++) {
+        sum += g[r][col];
+    }
+    return sum;
+}
+</script></details></div>
+    <div class="pq"><h5>Count the neighbours <span class="diff m">Medium</span></h5><p>Write <code>public static int neighbours(boolean[][] g, int r, int c)</code> that counts true cells directly above, below, left and right.</p>
+      <details><summary>Hint</summary><p>Check the bound before you read the cell.</p></details>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static int neighbours(boolean[][] g, int r, int c) {
+    int count = 0;
+    if (r > 0 && g[r - 1][c]) count++;
+    if (r < g.length - 1 && g[r + 1][c]) count++;
+    if (c > 0 && g[r][c - 1]) count++;
+    if (c < g[0].length - 1 && g[r][c + 1]) count++;
+    return count;
+}
+</script></details></div>
+  </div>
+<!--/more-->
+  <h4 class="sub">Exam traps</h4>
+  <ul class="traps">
+    <li><code>grid[r][c]</code>: row first. Swapping them crashes on non-square grids.</li>
+    <li><code>grid.length</code> counts rows; <code>grid[0].length</code> counts columns.</li>
+    <li>For jagged arrays use <code>grid[r].length</code> in the inner loop, not <code>grid[0].length</code>.</li>
+    <li><code>new int[3][]</code> leaves every row <code>null</code> until you create it.</li>
+    <li>Put bounds checks before the array access in an <code>&amp;&amp;</code> condition.</li>
+  </ul>
+  <div class="lvl" id="grid-p"><span class="n">✎</span><div><h3>Practice problems</h3><p>Write the code on paper or in an editor first, then open the solution</p></div></div>
+  <div class="prac">
+    <div class="pq"><h5>1. Total of everything <span class="diff e">Easy</span></h5><p>Write <code>total(int[][] g)</code>, which returns the sum of every element.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static int total(int[][] g) {
+    int sum = 0;
+    for (int[] row : g) {
+        for (int v : row) {
+            sum += v;
+        }
+    }
+    return sum;
+}
+</script></details></div>
+    <div class="pq"><h5>2. Count in one column <span class="diff e">Easy</span></h5><p>Write <code>countInColumn(int[][] g, int c, int target)</code>.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static int countInColumn(int[][] g, int c, int target) {
+    int count = 0;
+    for (int r = 0; r < g.length; r++) {
+        if (g[r][c] == target) {
+            count++;
+        }
+    }
+    return count;
+}
+</script></details></div>
+    <div class="pq"><h5>3. Equal row sums <span class="diff m">Medium</span></h5><p>Write <code>sameRowSums(int[][] g)</code>: true if every row adds up to the same total.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static boolean sameRowSums(int[][] g) {
+    int first = 0;
+    for (int v : g[0]) {
+        first += v;
+    }
+    for (int r = 1; r < g.length; r++) {
+        int sum = 0;                       // reset for each row
+        for (int v : g[r]) {
+            sum += v;
+        }
+        if (sum != first) {
+            return false;
+        }
+    }
+    return true;
+}
+</script></details></div>
+    <div class="pq"><h5>4. Transpose <span class="diff h">Hard</span></h5><p>Write <code>transpose(int[][] g)</code>, which returns a new array where rows become columns: a 2 × 3 grid becomes 3 × 2.</p>
+      <details><summary>Hint</summary><p>The new array has g[0].length rows and g.length columns. Element [r][c] moves to [c][r].</p></details><details><summary>Solution</summary>
+<script type="text/x-java">
+public static int[][] transpose(int[][] g) {
+    int[][] t = new int[g[0].length][g.length];
+    for (int r = 0; r < g.length; r++) {
+        for (int c = 0; c < g[0].length; c++) {
+            t[c][r] = g[r][c];
+        }
+    }
+    return t;
+}
+</script></details></div>
+  </div>
+  <div class="lvl" id="grid-q"><span class="n">?</span><div><h3>Check yourself</h3><p>Predict before you click</p></div></div>
+  <div class="qz" data-quiz="grid"></div>
+  <p class="hint-r" style="margin-top:14px"><b>Want a lot more practice on this unit?</b> <a href="#bank4">Open the Unit 4 question bank (72 questions, practice or exam mode)</a></p>
+</section>

@@ -1,0 +1,257 @@
+<section class="tab" data-tab="logic" style="--c:var(--pol)">
+  <div class="sec-head"><span class="chip-l">AP Unit 2 · Topics 2.1–2.6</span><h2>Conditions &amp; logic</h2></div>
+  <p class="apnote ap"><b>On the AP exam:</b> Unit 2, Selection and Iteration: 25–35% of the multiple-choice section. Short-circuit evaluation, De Morgan's laws and if/else-if tracing are favourite questions.</p>
+  <div class="def">
+    <div class="dl">Definition</div>
+    <p class="formal blur">A <b>Boolean expression</b> evaluates to <code>true</code> or <code>false</code>. It's built from <b>relational operators</b> (<code>== != &lt; &lt;= &gt; &gt;=</code>) and <b>logical operators</b> (<code>&amp;&amp;</code> and, <code>||</code> or, <code>!</code> not). <b>Selection</b> statements (<code>if</code>, <code>if-else</code>, <code>else if</code> chains and nested ifs) use Boolean expressions to decide which code runs.</p>
+    <div class="dl">In plain words</div>
+    <p class="plain blur">Yes-or-no questions, and code that takes a different path depending on the answer.</p>
+    <div class="kw"><code>boolean</code><code>== != &lt; &gt;</code><code>&amp;&amp; || !</code><code>short-circuit</code><code>if / else</code><code>else if</code><code>nested if</code><code>De Morgan</code><code>truth table</code></div>
+    <p class="hint-r">Recall mode is on. Say the definition, then click the blurred text to check.</p>
+  </div>
+  <div class="road">
+    <div class="goals"><h4>By the end you can</h4><ul><li>Evaluate any Boolean expression, including short-circuiting</li><li>Choose between separate <code>if</code>s and an <code>else if</code> chain</li><li>Trace nested ifs and spot dangling <code>else</code> bugs</li><li>Rewrite expressions with De Morgan's laws</li><li>Compare primitives with <code>==</code> and objects with <code>equals</code></li></ul></div>
+    <div class="steps"><span class="time">About 15 minutes</span></div>
+  </div>
+
+  <div class="lvl" id="logic-l1"><span class="n">1</span><div><h3>Basics: true or false</h3><p>Operators and truth tables</p></div></div>
+  <div class="grid2">
+    <div class="card"><h5>Relational operators</h5><p><code>==</code> equal, <code>!=</code> not equal, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>. Each compares two values and produces a <code>boolean</code>.</p><p><code>=</code> stores a value; <code>==</code> compares.</p></div>
+    <div class="card"><h5>Logical operators</h5>
+      <div class="scroll-x"><table class="ttab" style="--c:var(--pol)"><tr><th>A</th><th>B</th><th>A &amp;&amp; B</th><th>A || B</th><th>!A</th></tr>
+      <tr><td>true</td><td>true</td><td>true</td><td>true</td><td>false</td></tr>
+      <tr><td>true</td><td>false</td><td>false</td><td>true</td><td>false</td></tr>
+      <tr><td>false</td><td>true</td><td>false</td><td>true</td><td>true</td></tr>
+      <tr><td>false</td><td>false</td><td>false</td><td>false</td><td>true</td></tr></table></div>
+      <p style="margin-top:6px"><code>&amp;&amp;</code> needs both; <code>||</code> needs at least one.</p></div>
+  </div>
+  <h4 class="sub">Try it: Boolean playground</h4>
+  <p class="lead">Change x and y. Watch every expression update, and look for the ones Java <b>doesn't finish</b> evaluating. Try y = 0.</p>
+  <div class="lab">
+    <div class="row"><label class="fld">int x =<input id="bx" type="number" value="12" style="width:90px"></label><label class="fld">int y =<input id="by" type="number" value="4" style="width:90px"></label></div>
+    <div class="blist" id="bList"></div>
+  </div>
+<script type="text/x-java" data-title="if and if-else" data-out="Pass">
+int score = 72;
+if (score >= 60) {
+    System.out.println("Pass");
+} else {
+    System.out.println("Try again");
+}
+</script>
+
+  <div class="lvl" id="logic-l2"><span class="n">2</span><div><h3>Going deeper: chains, nesting and De Morgan</h3><p>The patterns behind most Unit 2 questions</p></div></div>
+  <h4 class="sub">Try it: trace selection statements</h4>
+  <p class="lead">Pick one, type a value, and predict the result before stepping. For the grade examples, try 95 in both versions.</p>
+  <div id="trIf"></div>
+  <div class="think"><b class="t">The key difference</b><p>In an <code>else if</code> chain, Java stops at the <b>first</b> true condition and skips the rest. Separate <code>if</code> statements are all checked, so a later one can overwrite an earlier result. Order matters: put the most restrictive condition first.</p></div>
+  <h4 class="sub">Try it: De Morgan's laws</h4>
+  <p class="lead">Toggle A and B. The two sides of each law always match.</p>
+  <div class="lab">
+    <div class="row"><label class="done"><input type="checkbox" id="dmA" checked> A is true</label><label class="done"><input type="checkbox" id="dmB"> B is true</label></div>
+    <div id="dmOut"></div>
+  </div>
+  <div class="grid2" style="margin-top:0">
+    <div class="card"><h5>The rule</h5><p>To push a <code>!</code> inside brackets: negate each part <b>and</b> swap <code>&amp;&amp;</code> with <code>||</code>.</p><ul><li><code>!(a &amp;&amp; b)</code> ⟺ <code>!a || !b</code></li><li><code>!(a || b)</code> ⟺ <code>!a &amp;&amp; !b</code></li></ul></div>
+    <div class="card"><h5>With comparisons</h5><p>Negating a comparison flips it: <code>!(x &gt; 5)</code> is <code>x &lt;= 5</code> (not <code>x &lt; 5</code>).</p><p><code>!(x &gt; 5 &amp;&amp; y &lt; 3)</code> becomes <code>x &lt;= 5 || y &gt;= 3</code>.</p></div>
+  </div>
+  <h4 class="sub">The dangling else</h4>
+<script type="text/x-java" data-title="Indentation lies: else pairs with the NEAREST unmatched if" data-tone="bad">
+if (x > 0)
+    if (y > 0)
+        System.out.println("both positive");
+else
+    System.out.println("x is not positive?");   // actually runs when x > 0 and y <= 0
+</script>
+  <p>Always use braces <code>{ }</code> so the pairing is clear.</p>
+  <h4 class="sub">Comparing values (topic 2.6)</h4>
+  <div class="grid2" style="margin-top:0">
+    <div class="card"><h5>Primitives vs objects</h5><ul><li><code>int</code>, <code>double</code>, <code>boolean</code>: use <code>==</code></li><li>Objects (including <code>String</code>): use <code>.equals()</code>. <code>==</code> checks whether two references point to the same object.</li><li>Checking for <code>null</code>: <code>obj == null</code> is correct</li></ul></div>
+    <div class="card"><h5>Equivalent expressions</h5><ul><li><code>if (done == true)</code> is the same as <code>if (done)</code></li><li><code>if (done == false)</code> is the same as <code>if (!done)</code></li><li><code>x &gt;= 10 &amp;&amp; x &lt;= 20</code> means "x is in 10..20"</li></ul></div>
+  </div>
+
+  <div class="lvl" id="logic-l3"><span class="n">3</span><div><h3>Under the hood: short-circuits, guards and logic gates</h3><p>Why the order inside a condition matters</p></div></div>
+  <div class="grid2">
+    <div class="card"><h5>Short-circuit evaluation</h5><p>Java evaluates <code>&amp;&amp;</code> and <code>||</code> left to right and stops as soon as the answer is known:</p><ul><li><code>false &amp;&amp; anything</code> is false: the right side is skipped</li><li><code>true || anything</code> is true: the right side is skipped</li></ul></div>
+    <div class="card"><h5>Guard conditions</h5><p>Put the safety check first so the risky part never runs when it would crash:</p><ul><li><code>y != 0 &amp;&amp; x / y &gt; 2</code></li><li><code>i &lt; arr.length &amp;&amp; arr[i] == target</code></li><li><code>s != null &amp;&amp; s.length() &gt; 0</code></li></ul></div>
+  </div>
+  <div class="grid2" style="margin-top:0">
+<script type="text/x-java" data-title="Clunky" data-tone="bad">
+public boolean isAdult(int age) {
+    if (age >= 18) {
+        return true;
+    } else {
+        return false;
+    }
+}
+</script>
+<script type="text/x-java" data-title="Clean: the condition is the answer" data-tone="good">
+public boolean isAdult(int age) {
+    return age >= 18;
+}
+</script>
+  </div>
+  <div class="think"><b class="t">College preview: logic is hardware</b><p>Every <code>&amp;&amp;</code>, <code>||</code> and <code>!</code> has a physical twin inside the CPU: AND, OR and NOT gates built from transistors. De Morgan's laws are used to simplify real circuits. You'll meet this in a digital logic or computer architecture course.</p></div>
+  <!--more-->
+  <div class="lvl" id="logic-m"><span class="n">+</span><div><h3>Master it: more examples and practice</h3><p>Quick reference, worked examples, common fixes and extra problems</p></div></div>
+  <h4 class="sub">Truth table and opposites</h4>
+  <div class="grid2" style="margin-top:0"><div class="scroll-x"><table class="cmp">
+<tr><th>a</th><th>b</th><th>a &amp;&amp; b</th><th>a || b</th><th>!a</th></tr>
+<tr><td>T</td><td>T</td><td>T</td><td>T</td><td>F</td></tr>
+<tr><td>T</td><td>F</td><td>F</td><td>T</td><td>F</td></tr>
+<tr><td>F</td><td>T</td><td>F</td><td>T</td><td>T</td></tr>
+<tr><td>F</td><td>F</td><td>F</td><td>F</td><td>T</td></tr></table></div>
+<div class="scroll-x"><table class="cmp"><tr><th>Condition</th><th>Its opposite</th></tr>
+<tr><td><code>x &gt; 5</code></td><td><code>x &lt;= 5</code></td></tr>
+<tr><td><code>x &gt;= 5</code></td><td><code>x &lt; 5</code></td></tr>
+<tr><td><code>x == 5</code></td><td><code>x != 5</code></td></tr>
+<tr><td><code>a &amp;&amp; b</code></td><td><code>!a || !b</code></td></tr>
+<tr><td><code>a || b</code></td><td><code>!a &amp;&amp; !b</code></td></tr></table></div></div>
+  <h4 class="sub">Worked examples</h4>
+  <p class="lead">Cover the output box, predict it, then check.</p>
+<script type="text/x-java" data-title="Separate ifs versus else-if" data-out="3 1">
+int score = 95;
+int a = 0;
+if (score > 70) a++;
+if (score > 80) a++;
+if (score > 90) a++;
+int b = 0;
+if (score > 70) b++;
+else if (score > 80) b++;
+else if (score > 90) b++;
+System.out.println(a + " " + b);
+</script>
+  <p class="lead">Separate ifs are all tested. An else-if chain stops at the first true test, so put the strictest test first.</p>
+<script type="text/x-java" data-title="A leap year in one expression" data-out="false">
+int year = 2100;
+boolean leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+System.out.println(leap);
+</script>
+  <p class="lead">Divisible by 4, except centuries, unless the century is divisible by 400. The brackets matter.</p>
+<script type="text/x-java" data-title="The guard pattern" data-out="safe">
+int count = 0;
+int total = 50;
+if (count != 0 && total / count > 10) {
+    System.out.println("high");
+} else {
+    System.out.println("safe");
+}
+</script>
+  <p class="lead">The left side protects the right side. Because count != 0 is false, the division by zero never happens.</p>
+  <h4 class="sub">Common mistakes and their fixes</h4>
+  <div class="grid2" style="margin-top:0">
+<div><script type="text/x-java" data-title="Mistake" data-tone="bad">
+if (0 < x < 10)                     // will not compile
+</script></div>
+<div><script type="text/x-java" data-title="Fix" data-tone="good">
+if (0 < x && x < 10)
+</script></div>
+  </div>
+  <p class="lead">Java compares two values at a time. Join two comparisons with &amp;&amp;.</p>
+  <div class="grid2" style="margin-top:0">
+<div><script type="text/x-java" data-title="Mistake" data-tone="bad">
+if (ready == true)
+</script></div>
+<div><script type="text/x-java" data-title="Fix" data-tone="good">
+if (ready)
+</script></div>
+  </div>
+  <p class="lead">A boolean is already true or false. The longer form also invites the typo if (ready = true), which assigns instead of testing.</p>
+  <div class="grid2" style="margin-top:0">
+<div><script type="text/x-java" data-title="Mistake" data-tone="bad">
+if (x > 0);
+{
+    System.out.println("positive");   // always runs
+}
+</script></div>
+<div><script type="text/x-java" data-title="Fix" data-tone="good">
+if (x > 0) {
+    System.out.println("positive");
+}
+</script></div>
+  </div>
+  <p class="lead">A semicolon after the condition is an empty statement: the if ends there.</p>
+  <h4 class="sub">Extra practice problems</h4>
+  <div class="prac">
+    <div class="pq"><h5>Largest of three <span class="diff e">Easy</span></h5><p>Write <code>public static int largest(int a, int b, int c)</code> without using Math.max.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static int largest(int a, int b, int c) {
+    int big = a;
+    if (b > big) {
+        big = b;
+    }
+    if (c > big) {
+        big = c;
+    }
+    return big;
+}
+</script></details></div>
+    <div class="pq"><h5>Ticket price <span class="diff m">Medium</span></h5><p>Write <code>public static int price(int age, boolean member)</code>: under 6 is free, under 18 costs 8, everyone else 12. Members get 2 off any paid ticket.</p>
+      <details><summary>Hint</summary><p>Find the base price first, then apply the discount.</p></details>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static int price(int age, boolean member) {
+    int cost;
+    if (age < 6) {
+        cost = 0;
+    } else if (age < 18) {
+        cost = 8;
+    } else {
+        cost = 12;
+    }
+    if (member && cost > 0) {
+        cost -= 2;
+    }
+    return cost;
+}
+</script></details></div>
+  </div>
+<!--/more-->
+  <h4 class="sub">Exam traps</h4>
+  <ul class="traps">
+    <li><code>if (x = 5)</code> doesn't compile for an <code>int</code>: you meant <code>==</code>.</li>
+    <li>Separate <code>if</code>s can all run; an <code>else if</code> chain runs at most one branch.</li>
+    <li><code>else</code> belongs to the nearest unmatched <code>if</code>, whatever the indentation says.</li>
+    <li><code>!(a &amp;&amp; b)</code> is <code>!a || !b</code>, not <code>!a &amp;&amp; !b</code>.</li>
+    <li><code>0 &lt; x &lt; 10</code> doesn't compile in Java. Write <code>0 &lt; x &amp;&amp; x &lt; 10</code>.</li>
+    <li>A semicolon after the condition, <code>if (x &gt; 0);</code>, makes an empty if: the next block always runs.</li>
+    <li>Compare Strings with <code>equals</code>, not <code>==</code>.</li>
+  </ul>
+
+  <div class="lvl" id="logic-p"><span class="n">✎</span><div><h3>Practice problems</h3><p>Write the code on paper or in an editor first, then open the solution</p></div></div>
+  <div class="prac">
+    <div class="pq"><h5>1. isTeen <span class="diff e">Easy</span></h5><p>Write <code>public static boolean isTeen(int age)</code>: true for ages 13 to 19 inclusive.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static boolean isTeen(int age) {
+    return age >= 13 && age <= 19;
+}
+</script></details></div>
+    <div class="pq"><h5>2. Ticket price <span class="diff e">Easy</span></h5><p>Return 8 for children under 12, 9 for ages 65 and up, and 12 for everyone else.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static int price(int age) {
+    if (age < 12) {
+        return 8;
+    } else if (age >= 65) {
+        return 9;
+    } else {
+        return 12;
+    }
+}
+</script></details></div>
+    <div class="pq"><h5>3. Simplify with De Morgan <span class="diff m">Medium</span></h5><p>Rewrite <code>!(age &lt; 18 || !hasId)</code> without any <code>!</code> in front of brackets.</p>
+      <details><summary>Solution</summary><p>Negate each part and swap <code>||</code> to <code>&amp;&amp;</code>: <code>!(age &lt; 18)</code> is <code>age &gt;= 18</code>, and <code>!!hasId</code> is <code>hasId</code>. Answer: <code>age &gt;= 18 &amp;&amp; hasId</code>.</p></details></div>
+    <div class="pq"><h5>4. Leap year in one expression <span class="diff h">Hard</span></h5><p>A year is a leap year if it's divisible by 4, except century years, which must be divisible by 400. Write <code>isLeap(int year)</code> as a single <code>return</code>.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static boolean isLeap(int year) {
+    return (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
+}
+</script></details></div>
+  </div>
+  <div class="lvl" id="logic-q"><span class="n">?</span><div><h3>Check yourself</h3><p>Predict before you click</p></div></div>
+  <div class="qz" data-quiz="logic"></div>
+  <p class="hint-r" style="margin-top:14px"><b>Want a lot more practice on this unit?</b> <a href="#bank2">Open the Unit 2 question bank (70 questions, practice or exam mode)</a></p>
+</section>

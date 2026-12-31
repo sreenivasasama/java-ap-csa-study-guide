@@ -1,0 +1,56 @@
+<section class="tab" data-tab="tips" style="--c:var(--acc)">
+  <div class="sec-head"><span class="chip-l">Exam prep</span><h2>Tips, traps and a study plan</h2></div>
+  <p class="apnote ap"><b>The exam:</b> 42 multiple-choice and 4 free-response questions, taken fully digitally in the Bluebook app, so free-response code is typed, not handwritten. Check AP Central for this year's exact date and timing.</p>
+
+  <div class="lvl" id="tips-1"><span class="n">1</span><div><h3>Multiple-choice strategies</h3><p>Most questions are "what does this code do?"</p></div></div>
+  <div class="grid2">
+    <div class="card"><h5>Trace, don't guess</h5><ul><li>Build a <b>trace table</b> on scratch paper: one column per variable, one row per loop pass</li><li>For method calls, write each call's parameters and return value</li><li>For objects, draw boxes and arrows (as on the Stack &amp; heap tab)</li><li>Try the smallest input that matters: an empty list, one element, n = 0 or 1</li></ul></div>
+    <div class="card"><h5>Read the question first</h5><ul><li>Find out what's being asked (a value? which statement is true? how many times?) before reading the code</li><li>Eliminate answers that can't be right, such as a <code>double</code> answer for an <code>int</code> expression</li><li>Watch for "I, II and III" questions: test each statement separately</li><li>About 2 minutes per question: skip, mark, come back</li></ul></div>
+  </div>
+
+  <div class="lvl" id="tips-2"><span class="n">2</span><div><h3>The 20 traps that cost the most points</h3><p>Each links to the tab that explains it</p></div></div>
+  <ul class="traps">
+    <li>Integer division and casting order: <code>(double) (7 / 2)</code> is 3.0. <a href="#basics">Variables</a></li>
+    <li><code>%</code> with negatives keeps the left sign. <a href="#basics">Variables</a></li>
+    <li><code>(int) Math.random() * n</code> is always 0. <a href="#methods">Methods</a></li>
+    <li>A <code>void</code> method has no value. <a href="#methods">Methods</a></li>
+    <li><code>substring(a, b)</code> stops before b. <a href="#strings">Strings</a></li>
+    <li><code>s.toUpperCase();</code> alone changes nothing: Strings are immutable. <a href="#strings">Strings</a></li>
+    <li><code>==</code> vs <code>equals</code> for Strings and objects. <a href="#memory">Stack &amp; heap</a></li>
+    <li>Short-circuit: <code>false &amp;&amp; …</code> skips the right side. <a href="#logic">Conditions</a></li>
+    <li>De Morgan: <code>!(a &amp;&amp; b)</code> is <code>!a || !b</code>. <a href="#logic">Conditions</a></li>
+    <li>Separate ifs vs else-if; dangling else. <a href="#logic">Conditions</a></li>
+    <li>Off-by-one loop bounds: <code>&lt;</code> vs <code>&lt;=</code>. <a href="#loops">Loops</a></li>
+    <li>Counting nested loop executions: n² or n(n − 1)/2. <a href="#loops">Loops</a></li>
+    <li>Constructor shadowing: <code>int x = x;</code> or <code>name = name;</code>. <a href="#ctors">Constructors</a></li>
+    <li>Passing a reference lets a method change the object, but not the caller's variable. <a href="#memory">Stack &amp; heap</a></li>
+    <li><code>a.length</code>, <code>s.length()</code>, <code>list.size()</code>. <a href="#arrays">Arrays</a></li>
+    <li>for-each can't change array elements. <a href="#arrays">Arrays</a></li>
+    <li>Removing from an ArrayList in a forward loop skips elements. <a href="#arraylist">ArrayList</a></li>
+    <li><code>grid.length</code> is rows, <code>grid[0].length</code> is columns. <a href="#grid">2D arrays</a></li>
+    <li>Code after a recursive call runs in reverse order. <a href="#recursion">Recursion</a></li>
+    <li>Binary search needs sorted data. <a href="#arrays">Arrays</a></li>
+  </ul>
+
+  <div class="lvl" id="tips-3"><span class="n">3</span><div><h3>Study plan to the May exam</h3><p>OOP first, then the AP units, with free-response practice building up</p></div></div>
+  <div class="plan">
+    <div><b class="m">Late Dec – Jan</b><div><b>Foundations.</b> OOP: <a href="#objects">Classes &amp; objects</a>, <a href="#encapsulation">Encapsulation</a>, <a href="#ctors">Constructors &amp; methods</a>, <a href="#memory">Stack &amp; heap</a>. Plus Unit 1 basics: <a href="#basics">Variables</a>, <a href="#methods">Methods &amp; Math</a>, <a href="#strings">Strings</a>.</div></div>
+    <div><b class="m">February</b><div><b>Unit 2</b>, the biggest multiple-choice unit: <a href="#logic">Conditions &amp; logic</a>, <a href="#loops">Loops</a>. One FRQ 1 (Methods and Control Structures) every week.</div></div>
+    <div><b class="m">March</b><div><b>Unit 4, part 1:</b> <a href="#arrays">Arrays</a>, <a href="#arraylist">ArrayList</a>, <a href="#data">Files &amp; data</a>. Practise FRQ 2 (Class Design) and FRQ 3 (ArrayList) on alternate weeks.</div></div>
+    <div><b class="m">April</b><div><b>Unit 4, part 2:</b> <a href="#grid">2D arrays</a>, <a href="#recursion">Recursion</a>, searching and sorting. FRQ 4 (2D Array) practice. First full timed practice exam.</div></div>
+    <div><b class="m">May</b><div><b>Review:</b> <a href="#revise">Revise &amp; quiz</a>, the trap list above, timed past free-response questions from AP Central, and practice exams B and C in the weeks before.</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h5>A weekly rhythm (3 × 45 minutes)</h5><ol><li><b>10 min</b>: read the definition and Level 1, using the real-life picture</li><li><b>15 min</b>: work the demos and Level 2, predicting before each step</li><li><b>15 min</b>: the topic's practice problems, written without peeking</li><li><b>5 min</b>: the "Check yourself" quiz</li></ol><p>Level 3 and the College prep tabs make good weekend extras.</p></div>
+    <div class="card"><h5>Study habits that work</h5><ul><li>Explain it to someone else in your own words; if you can teach it, you know it</li><li>Always predict before pressing Play or opening a solution</li><li>Try to break the demos: wrong inputs teach as much as right ones</li><li>Next day, open <b>Recall mode</b> and say each definition from memory</li><li>Revisit a topic after a week, then after a month: spaced review is what stops forgetting</li></ul></div>
+  </div>
+
+  <div class="lvl" id="tips-4"><span class="n">4</span><div><h3>Official and free resources</h3><p>Use these alongside this page</p></div></div>
+  <ul class="checklist">
+    <li><a href="https://apcentral.collegeboard.org/courses/ap-computer-science-a">AP Central: AP Computer Science A</a>: the course page, exam information and past free-response questions. Questions from before 2026 may include inheritance, which is no longer tested, so skip those parts.</li>
+    <li><a href="https://apcentral.collegeboard.org/pdf/ap-computer-science-a-course-and-exam-description.pdf">Course and Exam Description (PDF)</a>: the official topic list, including the Java Quick Reference.</li>
+    <li>AP Classroom: your teacher can assign the official Progress Checks for each unit.</li>
+    <li><a href="https://runestone.academy/ns/books/published/csawesome2/aboutcsa.html">CSAwesome</a>: a free interactive AP CS A textbook that follows the four-unit course.</li>
+  </ul>
+  <p class="hint-r" style="margin-top:14px"><b>Ready to test yourself?</b> Take <a href="#examA">Practice exam A</a>, <a href="#examB">B</a> and <a href="#examC">C</a>: each has 42 multiple-choice and 4 free-response questions in the real exam format.</p>
+</section>

@@ -1,0 +1,282 @@
+<section class="tab" data-tab="strings" style="--c:var(--str)">
+  <div class="sec-head"><span class="chip-l">Core Java</span><h2>Strings</h2></div>
+  <p class="apnote ap"><b>On the AP exam:</b> Unit 1, Using Objects and Methods. String methods and String loops appear in a large share of free-response questions.</p>
+  <div class="def">
+    <div class="dl">Definition</div>
+    <p class="formal blur">A <b>String</b> is an object that holds an <b>immutable</b>, ordered sequence of characters. Each character has an <b>index</b> from <code>0</code> to <code>length() − 1</code>. String methods never change the original; any method that seems to change the text returns a <b>new</b> String.</p>
+    <div class="dl">In plain words</div>
+    <p class="plain blur">Numbered beads on a necklace, starting at bead 0. You can read beads or copy a section, but you can never repaint a bead. To "change" it, you make a new necklace.</p>
+    <div class="kw"><code>index</code><code>length()</code><code>substring</code><code>indexOf</code><code>equals</code><code>compareTo</code><code>immutable</code><code>char</code><code>StringBuilder</code></div>
+    <p class="hint-r">Recall mode is on. Say the definition, then click the blurred text to check.</p>
+  </div>
+  <div class="road">
+    <div class="goals"><h4>By the end you can</h4><ul><li>Find any character or substring by index, with no off-by-one mistakes</li><li>Explain immutability and what it means for your code</li><li>Write the classic String loops: reverse, count, palindrome</li><li>Predict <code>compareTo</code> results and String + number concatenation</li><li>Know when to reach for <code>StringBuilder</code></li></ul></div>
+    <div class="steps"><span class="time">About 15 minutes</span></div>
+  </div>
+
+  <div class="lvl" id="strings-l1"><span class="n">1</span><div><h3>Basics: an indexed row of characters</h3><p>Indexes, the core methods, immutability</p></div></div>
+  <div class="grid2">
+    <div class="card"><h5>Indexes at a glance</h5><ul><li>The first character is at index <b>0</b></li><li>The last is at <b><code>s.length() − 1</code></b></li><li><code>length()</code> is a <b>method</b>, with parentheses (arrays use <code>.length</code> without)</li><li>Going past the end throws <code>StringIndexOutOfBoundsException</code></li></ul></div>
+    <div class="card"><h5>The one rule for substring</h5><p><code>substring(start, end)</code> includes <code>start</code> and <b>stops before</b> <code>end</code>. The result always has <code>end − start</code> characters.</p><p>Memory trick: "start is in, end is out".</p></div>
+  </div>
+  <h4 class="sub">Try it: String explorer</h4>
+  <p class="lead">Type any text, pick a method, and watch which characters it touches. Predict the result first.</p>
+  <div class="lab">
+    <div class="row">
+      <label class="fld">String s =<input id="sxIn" value="COMPUTER" maxlength="20" size="14"></label>
+      <label class="fld">method<select id="sxM"><option value="length">length()</option><option value="sub2" selected>substring(start, end)</option><option value="sub1">substring(start)</option><option value="charAt">charAt(index)</option><option value="indexOf">indexOf(str)</option><option value="equals">equals(other)</option><option value="compareTo">compareTo(other)</option></select></label>
+      <label class="fld" id="sxAw">start / index<input id="sxA" type="number" value="2" style="width:80px"></label>
+      <label class="fld" id="sxBw">end<input id="sxB" type="number" value="5" style="width:80px"></label>
+      <label class="fld" id="sxTw" hidden>str / other<input id="sxT" value="PUT" size="10"></label>
+    </div>
+    <div class="t-vis" id="sxCells"></div>
+    <div class="code nonum" id="sxCode"></div>
+    <div class="msg" id="sxMsg"></div>
+  </div>
+  <h4 class="sub">Strings never change</h4>
+  <p class="lead">Step through and watch the heap. Every "change" builds a new String object.</p>
+  <div id="stepStr"></div>
+
+  <div class="lvl" id="strings-l2"><span class="n">2</span><div><h3>Going deeper: String algorithms and gotchas</h3><p>The loops that show up on every exam</p></div></div>
+  <h4 class="sub">The core methods</h4>
+  <div class="scroll-x"><table class="cmp">
+    <tr><th>Method</th><th>Returns</th><th>Example with <code>s = "COMPUTER"</code></th></tr>
+    <tr><td><code>length()</code></td><td><code>int</code></td><td><code>s.length()</code> is <code>8</code></td></tr>
+    <tr><td><code>substring(a, b)</code></td><td><code>String</code></td><td><code>s.substring(2, 5)</code> is <code>"MPU"</code></td></tr>
+    <tr><td><code>substring(a)</code></td><td><code>String</code></td><td><code>s.substring(5)</code> is <code>"TER"</code></td></tr>
+    <tr><td><code>indexOf(str)</code></td><td><code>int</code></td><td><code>s.indexOf("PUT")</code> is <code>3</code>; <code>s.indexOf("Z")</code> is <code>-1</code></td></tr>
+    <tr><td><code>equals(other)</code></td><td><code>boolean</code></td><td><code>s.equals("computer")</code> is <code>false</code> (case matters)</td></tr>
+    <tr><td><code>compareTo(other)</code></td><td><code>int</code></td><td>negative, zero or positive: dictionary order</td></tr>
+    <tr><td><code>charAt(i)</code></td><td><code>char</code></td><td><code>s.charAt(2)</code> is <code>'M'</code></td></tr>
+    <tr><td><code>toUpperCase()</code>, <code>toLowerCase()</code></td><td><code>String</code></td><td>a <b>new</b> String; <code>s</code> is unchanged</td></tr>
+  </table></div>
+  <h4 class="sub">Try it: trace the classic String loops</h4>
+  <p class="lead">Pick an algorithm and <b>predict the final answer</b> before you start. Then press <b>Step</b> and watch the index move and the variables change. Type your own words to test edge cases, such as a one-letter String or "Racecar".</p>
+  <div id="trStr"></div>
+  <div class="think"><b class="t">The loop shape to memorise</b><p><code>for (int i = 0; i &lt; s.length(); i++) { String ch = s.substring(i, i + 1); ... }</code></p><p><code>substring(i, i + 1)</code> is exactly one character, as a String. Almost every String question is this loop plus an <code>if</code>.</p></div>
+  <h4 class="sub">How <code>compareTo</code> really works</h4>
+  <p>Java compares character codes from the left. At the first difference it returns the difference of the codes. If one String runs out first, the shorter one comes first.</p>
+  <div class="scroll-x"><table class="cmp">
+    <tr><th>Call</th><th>Result</th><th>Why</th></tr>
+    <tr><td><code>"apple".compareTo("banana")</code></td><td>−1</td><td><code>'a'</code> (97) vs <code>'b'</code> (98)</td></tr>
+    <tr><td><code>"cat".compareTo("car")</code></td><td>2</td><td>first difference: <code>'t'</code> (116) − <code>'r'</code> (114)</td></tr>
+    <tr><td><code>"app".compareTo("apple")</code></td><td>−2</td><td>"app" runs out first: 3 − 5</td></tr>
+    <tr><td><code>"Zebra".compareTo("apple")</code></td><td>−7</td><td>every capital letter comes before every lowercase letter: <code>'Z'</code> (90) − <code>'a'</code> (97)</td></tr>
+  </table></div>
+  <p style="margin-top:10px">On the exam you only need the <b>sign</b>: negative means "comes before".</p>
+  <h4 class="sub">Concatenation goes left to right</h4>
+<script type="text/x-java" data-title="Predict each line before reading the output" data-out="33
+123
+15">
+System.out.println(1 + 2 + "3");     // 1 + 2 is 3 first, then "3" + "3"
+System.out.println("1" + 2 + 3);     // "1" + 2 is "12", then "12" + 3
+System.out.println("1" + (2 + 3));   // brackets first: 5
+</script>
+<script type="text/x-java" data-title="Escape sequences: putting special characters inside quotes" data-out="She said &quot;hi&quot;
+C:\Users">
+System.out.println("She said \"hi\"\nC:\\Users");
+// \"  a quote     \\  a backslash     \n  a new line
+</script>
+
+  <div class="lvl" id="strings-l3"><span class="n">3</span><div><h3>Under the hood: why Strings are built this way</h3><p>Immutability, the pool, StringBuilder, characters</p></div></div>
+  <div class="grid2">
+    <div class="card"><h5>Why make Strings immutable?</h5><ul><li><b>Safe sharing</b>: a thousand variables can point at one <code>"hello"</code>, because nobody can change it</li><li><b>Security</b>: a file name or password checked once can't be changed afterwards</li><li><b>Speed</b>: a String can remember its hash code, which makes <code>HashMap</code> fast (coming in Collections)</li></ul></div>
+    <div class="card"><h5>The string pool</h5><p>Java keeps one shared copy of each String literal. So <code>"hi" == "hi"</code> is <code>true</code>, but <code>new String("hi")</code> always builds a separate object. This is why <code>==</code> sometimes "works" for Strings and then fails. Always use <code>equals</code>. (See Stack &amp; heap.)</p></div>
+  </div>
+  <h4 class="sub">Building a String in a loop: <code>StringBuilder</code></h4>
+  <div class="grid2" style="margin-top:0">
+<script type="text/x-java" data-title="Slow: a new String every time" data-tone="bad">
+String s = "";
+for (int i = 0; i < 10000; i++) {
+    s += i;      // copies everything so far, again
+}
+</script>
+<script type="text/x-java" data-title="Fast: one buffer that grows" data-tone="good">
+StringBuilder sb = new StringBuilder();
+for (int i = 0; i < 10000; i++) {
+    sb.append(i);    // adds in place
+}
+String s = sb.toString();
+</script>
+  </div>
+  <div class="think"><b class="t">Think it through</b><p>With <code>+=</code>, step 1 copies 1 piece, step 2 copies 2, step <i>n</i> copies <i>n</i>. That adds up to about n²/2 copies. <code>StringBuilder</code> is mutable, so it just appends: about <i>n</i> steps. For small Strings it doesn't matter; for big ones it is the difference between instant and painfully slow. <code>StringBuilder</code> isn't on the AP exam, but every college course uses it.</p></div>
+  <h4 class="sub"><code>char</code>: a character is really a number</h4>
+<script type="text/x-java" data-title="char is a primitive holding a Unicode code" data-out="66
+B
+2">
+char c = 'A';                          // single quotes: a char, not a String
+System.out.println(c + 1);             // char + int is an int: 65 + 1
+System.out.println((char) (c + 1));    // cast back to a char
+System.out.println("😀".length());     // some characters (like emoji) need TWO chars
+</script>
+  <!--more-->
+  <div class="lvl" id="strings-m"><span class="n">+</span><div><h3>Master it: more examples and practice</h3><p>Quick reference, worked examples, common fixes and extra problems</p></div></div>
+  <h4 class="sub">String methods at a glance (String s = "banana")</h4>
+  <div class="scroll-x"><table class="cmp">
+<tr><th>Call</th><th>Result</th><th>Remember</th></tr>
+<tr><td><code>s.length()</code></td><td><code>6</code></td><td>Last index is <code>length() - 1</code></td></tr>
+<tr><td><code>s.substring(2)</code></td><td><code>"nana"</code></td><td>From index 2 to the end</td></tr>
+<tr><td><code>s.substring(1, 4)</code></td><td><code>"ana"</code></td><td>Length is <code>4 - 1</code></td></tr>
+<tr><td><code>s.substring(2, 3)</code></td><td><code>"n"</code></td><td>One letter, as a String</td></tr>
+<tr><td><code>s.indexOf("na")</code></td><td><code>2</code></td><td>First match, or <code>-1</code></td></tr>
+<tr><td><code>s.equals("Banana")</code></td><td><code>false</code></td><td>Case matters</td></tr>
+<tr><td><code>s.compareTo("apple")</code></td><td>positive</td><td>"banana" comes after "apple"</td></tr>
+</table></div>
+  <h4 class="sub">Worked examples</h4>
+  <p class="lead">Cover the output box, predict it, then check.</p>
+<script type="text/x-java" data-title="Counting matches with substring" data-out="2">
+String s = "mississippi";
+int count = 0;
+for (int i = 0; i < s.length() - 1; i++) {
+    if (s.substring(i, i + 2).equals("ss")) {
+        count++;
+    }
+}
+System.out.println(count);
+</script>
+  <p class="lead">For a two-letter window the loop stops at length() - 2, so i + 2 never goes past the end.</p>
+<script type="text/x-java" data-title="Splitting a line of text" data-out="3
+Maya
+12
+95.5">
+String line = "Maya,11,95.5";
+String[] parts = line.split(",");
+System.out.println(parts.length);
+System.out.println(parts[0]);
+int grade = Integer.parseInt(parts[1]);
+double score = Double.parseDouble(parts[2]);
+System.out.println(grade + 1);
+System.out.println(score);
+</script>
+  <p class="lead">split gives an array of Strings. parseInt and parseDouble turn text into numbers so you can do math with them.</p>
+<script type="text/x-java" data-title="Building a reversed copy" data-out="edoc">
+String s = "code";
+String rev = "";
+for (int i = 0; i < s.length(); i++) {
+    rev = s.substring(i, i + 1) + rev;
+}
+System.out.println(rev);
+</script>
+  <p class="lead">Each new letter is put in front of what is already there, so the order flips.</p>
+  <h4 class="sub">Common mistakes and their fixes</h4>
+  <div class="grid2" style="margin-top:0">
+<div><script type="text/x-java" data-title="Mistake" data-tone="bad">
+if (answer == "yes")
+</script></div>
+<div><script type="text/x-java" data-title="Fix" data-tone="good">
+if (answer.equals("yes"))
+</script></div>
+  </div>
+  <p class="lead">== asks whether two references point to the same object. equals compares the characters.</p>
+  <div class="grid2" style="margin-top:0">
+<div><script type="text/x-java" data-title="Mistake" data-tone="bad">
+s.substring(0, s.length() - 1);     // s is unchanged
+</script></div>
+<div><script type="text/x-java" data-title="Fix" data-tone="good">
+s = s.substring(0, s.length() - 1);
+</script></div>
+  </div>
+  <p class="lead">No String method changes the String. Keep the returned one.</p>
+  <h4 class="sub">Extra practice problems</h4>
+  <div class="prac">
+    <div class="pq"><h5>Count the vowels <span class="diff m">Medium</span></h5><p>Write <code>public static int countVowels(String s)</code> for lowercase text. Use only substring and indexOf.</p>
+      <details><summary>Hint</summary><p>A letter is a vowel if <code>"aeiou".indexOf(letter) >= 0</code>.</p></details>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static int countVowels(String s) {
+    int count = 0;
+    for (int i = 0; i < s.length(); i++) {
+        if ("aeiou".indexOf(s.substring(i, i + 1)) >= 0) {
+            count++;
+        }
+    }
+    return count;
+}
+</script></details></div>
+    <div class="pq"><h5>Palindrome check <span class="diff m">Medium</span></h5><p>Write <code>public static boolean isPalindrome(String s)</code> that returns true when s reads the same both ways.</p>
+      <details><summary>Hint</summary><p>Compare letter i with letter <code>length() - 1 - i</code>.</p></details>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static boolean isPalindrome(String s) {
+    for (int i = 0; i < s.length() / 2; i++) {
+        int j = s.length() - 1 - i;
+        if (!s.substring(i, i + 1).equals(s.substring(j, j + 1))) {
+            return false;
+        }
+    }
+    return true;
+}
+</script></details></div>
+  </div>
+<!--/more-->
+  <h4 class="sub">Exam traps</h4>
+  <ul class="traps">
+    <li><code>"HELLO".substring(1, 3)</code> is <code>"EL"</code>, not <code>"ELL"</code>. The end index is not included.</li>
+    <li>Strings use <code>s.length()</code>; arrays use <code>a.length</code>. Mixing them up is a compile error.</li>
+    <li><code>s.toUpperCase();</code> on its own changes nothing. Write <code>s = s.toUpperCase();</code></li>
+    <li><code>indexOf</code> returns <code>-1</code> when not found. Using that -1 as an index crashes.</li>
+    <li>Loop with <code>i &lt; s.length()</code>, not <code>&lt;=</code>.</li>
+    <li>Compare Strings with <code>equals</code>, never <code>==</code>. <code>"A"</code> (a String) and <code>'A'</code> (a char) are different types.</li>
+  </ul>
+  <div class="lvl" id="strings-p"><span class="n">✎</span><div><h3>Practice problems</h3><p>Write the code on paper or in an editor first, then open the solution</p></div></div>
+  <div class="prac">
+    <div class="pq"><h5>1. Count a letter <span class="diff e">Easy</span></h5><p>Write <code>countChar(String s, String ch)</code>, which returns how many times the one-letter String <code>ch</code> appears in <code>s</code>.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static int countChar(String s, String ch) {
+    int count = 0;
+    for (int i = 0; i < s.length(); i++) {
+        if (s.substring(i, i + 1).equals(ch)) {
+            count++;
+        }
+    }
+    return count;
+}
+</script></details></div>
+    <div class="pq"><h5>2. Palindrome, ignoring case <span class="diff m">Medium</span></h5><p>Write <code>isPalindrome(String s)</code> so that <code>"Racecar"</code> counts as a palindrome.</p>
+      <details><summary>Hint</summary><p>Lower-case the String first, then compare index i with index length − 1 − i.</p></details><details><summary>Solution</summary>
+<script type="text/x-java">
+public static boolean isPalindrome(String s) {
+    String t = s.toLowerCase();
+    for (int i = 0; i < t.length() / 2; i++) {
+        String front = t.substring(i, i + 1);
+        String back = t.substring(t.length() - 1 - i, t.length() - i);
+        if (!front.equals(back)) {
+            return false;
+        }
+    }
+    return true;
+}
+</script></details></div>
+    <div class="pq"><h5>3. Remove the vowels <span class="diff m">Medium</span></h5><p>Write <code>noVowels(String s)</code>, which returns a new String with every vowel removed: <code>"Computer"</code> gives <code>"Cmptr"</code>.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static String noVowels(String s) {
+    String result = "";
+    for (int i = 0; i < s.length(); i++) {
+        String ch = s.substring(i, i + 1);
+        if ("AEIOUaeiou".indexOf(ch) < 0) {
+            result += ch;
+        }
+    }
+    return result;
+}
+</script></details></div>
+    <div class="pq"><h5>4. Count overlapping matches <span class="diff h">Hard</span></h5><p>Write <code>countMatches(String s, String part)</code>. Overlaps count, so <code>countMatches("banana", "ana")</code> is 2.</p>
+      <details><summary>Hint</summary><p>Slide a window of length part.length() along s. Stop when the window would run past the end.</p></details><details><summary>Solution</summary>
+<script type="text/x-java">
+public static int countMatches(String s, String part) {
+    int count = 0;
+    for (int i = 0; i + part.length() <= s.length(); i++) {
+        if (s.substring(i, i + part.length()).equals(part)) {
+            count++;
+        }
+    }
+    return count;
+}
+</script></details></div>
+  </div>
+  <div class="lvl" id="strings-q"><span class="n">?</span><div><h3>Check yourself</h3><p>Predict before you click</p></div></div>
+  <div class="qz" data-quiz="strings"></div>
+  <p class="hint-r" style="margin-top:14px"><b>Want a lot more practice on this unit?</b> <a href="#bank1">Open the Unit 1 question bank (79 questions, practice or exam mode)</a></p>
+</section>

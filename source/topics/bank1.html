@@ -1,0 +1,24 @@
+<section class="tab" data-tab="bank1" style="--c:var(--cls)">
+  <div class="sec-head"><span class="chip-l">AP Unit 1 &middot; Question bank</span><h2>Unit 1 question bank</h2></div>
+  <p class="apnote ap"><b>Why this one matters:</b> Unit 1 is Using Objects and Methods, 15&ndash;25% of the multiple-choice section. It covers variables and expressions, Strings, Math and Random, objects and references, and calling methods. These are the easiest points on the exam, so work through every set until none of them surprises you.</p>
+  <div class="b3how">
+    <div><b>Practice mode</b><br>Each answer shows as soon as you click. Use it while you are learning a topic.</div>
+    <div><b>Exam mode</b><br>Answer the whole set first. Nothing is revealed until you press <i>Check my answers</i>.</div>
+    <div><b>Show answer</b><br>Stuck? Reveal it without guessing. It will not count as correct.</div>
+  </div>
+  <div id="b1"></div>
+  <div class="lvl"><span class="n">&#9733;</span><div><h3>Unit 1 traps worth memorising</h3><p>Where most points are lost</p></div></div>
+  <ul class="checklist">
+    <li><b>int divided by int is an int.</b> <code>7 / 2</code> is 3. Make one side a double to keep the decimals.</li>
+    <li><b>A cast cuts, it does not round.</b> <code>(int) 3.9</code> is 3 and <code>(int) -3.9</code> is -3. To round a positive number use <code>(int) (x + 0.5)</code>.</li>
+    <li><b>Cast first or cast last?</b> <code>(double) 7 / 2</code> is 3.5, but <code>(double) (7 / 2)</code> is 3.0.</li>
+    <li><b>+ adds or joins.</b> It goes left to right, and once a String is involved, it joins. <code>1 + 2 + "3"</code> is <code>33</code>, but <code>"1" + 2 + 3</code> is <code>123</code>.</li>
+    <li><b>substring(a, b)</b> includes a and leaves out b. The last index of a String is <code>length() - 1</code>.</li>
+    <li><b>Compare Strings with <code>equals</code>,</b> never <code>==</code>. <code>compareTo</code> gives a negative, zero or positive number.</li>
+    <li><b>Strings never change.</b> <code>s.toUpperCase();</code> on its own line does nothing. Assign the result back.</li>
+    <li><b>Math.random() is at least 0 and below 1.</b> For a whole number from low to high use <code>(int) (Math.random() * (high - low + 1)) + low</code>.</li>
+    <li><b>null</b> has no methods. Calling one throws a <code>NullPointerException</code>.</li>
+    <li><b>Primitives are passed by value.</b> A method cannot change the caller's int. Return the new value and assign it.</li>
+  </ul>
+  <p class="hint-r">Unit 2 has its own bank too: open <a href="#bank2">the Unit 2 question bank</a>.</p>
+</section>

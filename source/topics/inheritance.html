@@ -1,0 +1,143 @@
+<section class="tab" data-tab="inheritance" style="--c:var(--inh)">
+  <div class="sec-head"><span class="chip-l">Pillar 2</span><h2>Inheritance</h2></div>
+  <p class="apnote col"><b>College prep:</b> removed from the AP CS A exam from 2025-26. Every college intro course and Java codebase still uses it.</p>
+  <div class="def">
+    <div class="dl">Definition</div>
+    <p class="formal blur"><b>Inheritance</b> is a mechanism in which a new class (the <b>subclass</b>, or child) is built from an existing class (the <b>superclass</b>, or parent) using <code>extends</code>. The subclass automatically acquires the parent's fields and methods, can add new ones, and can <b>override</b> inherited methods to change their behaviour. It models an <b>is-a</b> relationship and lets you reuse code instead of copying it.</p>
+    <div class="dl">In plain words</div>
+    <p class="plain blur">Write the common parts once in a parent class. Each child class gets all of that for free and only writes what makes it different.</p>
+    <div class="kw"><code>extends</code><code>superclass / subclass</code><code>super</code><code>@Override</code><code>protected</code><code>is-a</code><code>Object</code><code>final</code></div>
+    <p class="hint-r">Recall mode is on. Say the definition, then click the blurred text to check.</p>
+  </div>
+  <div class="road">
+    <div class="goals"><h4>By the end you can</h4><ul><li>Decide between is-a (inheritance) and has-a (a field)</li><li>Trace the constructor chain, parent first</li><li>Use <code>super</code> to call a parent constructor and a parent method</li><li>List what is and isn't inherited</li><li>Explain why "composition over inheritance" is common advice</li></ul></div>
+    <div class="steps"><span class="time">About 15 minutes</span></div>
+  </div>
+
+  <div class="lvl" id="inheritance-l1"><span class="n">1</span><div><h3>Basics: a family tree of classes</h3><p>Inherit, add, override</p></div></div>
+  <div class="grid2">
+    <div class="card"><h5>Real-life picture</h5><p>A family tree of traits. A Puppy gets everything a Dog has, and a Dog gets everything an Animal has. Each generation can add something new or do something differently.</p></div>
+    <div class="card"><h5>The is-a test</h5><p>Say "<b>Child is-a Parent</b>". "Dog is an Animal" sounds right, so <code>Dog extends Animal</code>. "Car is an Engine" sounds wrong: a Car <b>has</b> an Engine, so Car gets an <code>Engine</code> field instead.</p></div>
+  </div>
+  <h4 class="sub">Try it: explore the family tree</h4>
+  <p class="lead">Pick a class. Grey rows are inherited, purple rows are its own, orange rows override a parent's version.</p>
+  <div class="lab">
+    <div class="split" style="grid-template-columns:minmax(0,230px) minmax(0,1fr)">
+      <ul class="tree" id="inhTree"></ul>
+      <div id="inhPanel" style="min-width:0"></div>
+    </div>
+  </div>
+
+  <div class="lvl" id="inheritance-l2"><span class="n">2</span><div><h3>Going deeper: constructors, <code>super</code> and <code>@Override</code></h3><p>The rules that free-response questions test</p></div></div>
+  <h4 class="sub">Constructor chain: parent first, always</h4>
+  <p class="lead">Step through <code>new Dog("Rex")</code>. Watch the stack grow as each constructor is called.</p>
+  <div id="stepInh"></div>
+  <h4 class="sub"><code>super</code> has two jobs</h4>
+<script type="text/x-java" data-title="Extending a parent method instead of copying it" data-out="Rex is an animal and a beagle">
+class Animal {
+    protected String name;
+    public Animal(String name) { this.name = name; }
+    public String describe() { return name + " is an animal"; }
+}
+class Dog extends Animal {
+    private String breed;
+    public Dog(String name, String breed) {
+        super(name);                 // job 1: call the parent constructor (first line)
+        this.breed = breed;
+    }
+    @Override
+    public String describe() {
+        return super.describe() + " and a " + breed;   // job 2: reuse parent's method
+    }
+}
+// print(new Dog("Rex", "beagle").describe());
+</script>
+  <h4 class="sub">What passes down, and what doesn't</h4>
+  <div class="scroll-x"><table class="cmp">
+    <tr><th>Member in the parent</th><th>Inherited?</th><th>What it means for the child</th></tr>
+    <tr><td><code>public</code> / <code>protected</code> methods and fields</td><td class="y">Yes</td><td>Use them as if you wrote them</td></tr>
+    <tr><td><code>private</code> fields</td><td>Exist in the object, <b>not accessible</b></td><td>The memory is there, but the child must use the parent's getters</td></tr>
+    <tr><td>Constructors</td><td class="x">No</td><td>Call them with <code>super(...)</code></td></tr>
+    <tr><td><code>static</code> methods</td><td>Yes, but <b>hidden</b>, not overridden</td><td>No polymorphism for them</td></tr>
+    <tr><td><code>final</code> methods</td><td>Yes</td><td>Cannot be overridden</td></tr>
+  </table></div>
+  <h4 class="sub">Why always write <code>@Override</code></h4>
+  <div class="grid2" style="margin-top:0">
+<script type="text/x-java" data-title="Typo, no annotation: silent bug" data-tone="bad" data-out="Dog@6d06d69c">
+class Dog extends Animal {
+    public String tostring() {     // lowercase s!
+        return "Dog " + name;
+    }
+}
+print(new Dog("Rex"));
+// compiles fine: tostring() is just a NEW method
+</script>
+<script type="text/x-java" data-title="Typo, with annotation: caught" data-tone="good" data-out="error: method does not override or implement a method from a supertype" data-err>
+class Dog extends Animal {
+    @Override
+    public String tostring() {
+        return "Dog " + name;
+    }
+}
+</script>
+  </div>
+  <div class="think"><b class="t">Think it through</b><p><code>@Override</code> doesn't change what the program does. It's a promise you make to the compiler: "this method replaces one from my parent". If the promise is false, the compiler tells you. Cheap insurance.</p></div>
+
+  <div class="lvl" id="inheritance-l3"><span class="n">3</span><div><h3>Under the hood: one object, and good design</h3><p>Memory layout, single inheritance, composition</p></div></div>
+  <div class="grid2">
+    <div class="card"><h5>One object, every layer</h5><p>A Dog object on the heap holds Animal's fields <b>and</b> Dog's fields in one block of memory. There is no separate "parent object". That's why the parent constructor must run first: it initialises its part of the same object.</p></div>
+    <div class="card"><h5>The top of every tree</h5><p>Every class ultimately extends <code>java.lang.Object</code>. So any object can go in an <code>Object</code> variable, and every object has <code>toString()</code>, <code>equals(Object)</code>, <code>hashCode()</code> and <code>getClass()</code>.</p></div>
+  </div>
+  <h4 class="sub">Why Java allows only one parent class</h4>
+  <p>If <code>class C extends A, B</code> were allowed, and both A and B had a <code>greet()</code> method, which one would <code>c.greet()</code> run? This is the <b>diamond problem</b>. Java avoids it by allowing one superclass but many interfaces (see Abstraction).</p>
+  <h4 class="sub">Composition over inheritance</h4>
+  <p>Inheritance is the tightest link two classes can have: a change to the parent can break every child. Many experienced developers prefer to <b>compose</b> objects (has-a) unless the is-a relationship is truly solid.</p>
+  <div class="grid2" style="margin-top:0">
+<script type="text/x-java" data-title="Wrong tool: Car is not an Engine" data-tone="bad">
+class Car extends Engine {
+    // a Car now "is" an Engine:
+    // car.ignite(), car.getPistons() ...
+    // and it can never extend anything else
+}
+</script>
+<script type="text/x-java" data-title="Right tool: Car has an Engine" data-tone="good">
+class Car {
+    private Engine engine;     // has-a
+    public void start() {
+        engine.ignite();        // delegate
+    }
+}
+</script>
+  </div>
+  <div class="think"><b class="t">College puzzle: is a Square a Rectangle?</b><p>In maths, yes. In code, <code>Square extends Rectangle</code> causes trouble: <code>Rectangle</code> has <code>setWidth</code> and <code>setHeight</code>, but a square must change both together. Code that sets width 5 and height 4 and expects area 20 breaks when handed a Square. The rule is called the <b>Liskov substitution principle</b>: a subclass must work anywhere its parent is expected. is-a in real life isn't always is-a in code.</p></div>
+  <!--more-->
+  <div class="lvl" id="inheritance-m"><span class="n">+</span><div><h3>Master it: more examples and practice</h3><p>Quick reference, worked examples, common fixes and extra problems</p></div></div>
+  <h4 class="sub">Worked examples</h4>
+  <p class="lead">Cover the output box, predict it, then check.</p>
+<script type="text/x-java" data-title="A subclass adds to what it inherits" data-out="2 Ding">
+public static class Vehicle {
+    private int wheels;
+    public Vehicle(int w) { wheels = w; }
+    public int getWheels() { return wheels; }
+}
+public static class Bike extends Vehicle {
+    public Bike() { super(2); }
+    public String ring() { return "Ding"; }
+}
+// in main:
+Bike b = new Bike();
+System.out.println(b.getWheels() + " " + b.ring());
+</script>
+  <p class="lead">Bike reuses getWheels from Vehicle. super(2) lets the parent set up its own private data.</p>
+<!--/more-->
+  <h4 class="sub">Exam traps</h4>
+  <ul class="traps">
+    <li>Java has <b>single</b> inheritance: <code>extends</code> takes exactly one class.</li>
+    <li>If you don't write <code>super(...)</code>, Java inserts <code>super();</code>. If the parent has no no-argument constructor, that fails to compile.</li>
+    <li><code>super(...)</code> must be the <b>first</b> statement in the constructor.</li>
+    <li>A subclass can't access the parent's <code>private</code> fields directly, even though they're inside the object.</li>
+    <li>A <code>final</code> class (like <code>String</code>) can't be extended.</li>
+  </ul>
+  <div class="lvl" id="inheritance-q"><span class="n">?</span><div><h3>Check yourself</h3><p>Predict before you click</p></div></div>
+  <div class="qz" data-quiz="inheritance"></div>
+</section>

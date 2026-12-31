@@ -1,0 +1,171 @@
+<section class="tab" data-tab="recursion" style="--c:var(--grd)">
+  <div class="sec-head"><span class="chip-l">AP Unit 4 · Topics 4.14–4.17</span><h2>Recursion</h2></div>
+  <p class="apnote ap"><b>On the AP exam:</b> Unit 4. You need to <b>trace</b> recursive methods, recursive binary search and merge sort. Writing recursive methods from scratch is no longer required, but college courses will expect it.</p>
+  <div class="def">
+    <div class="dl">Definition</div>
+    <p class="formal blur">A <b>recursive method</b> is a method that calls itself. It needs a <b>base case</b>, which returns without recursing, and a <b>recursive case</b>, which calls the method on a smaller version of the problem so the calls eventually reach the base case. Each call gets its own stack frame with its own copies of the parameters and local variables.</p>
+    <div class="dl">In plain words</div>
+    <p class="plain blur">Solve a big problem by solving a slightly smaller copy of the same problem, again and again, until the problem is so small the answer is obvious.</p>
+    <div class="kw"><code>base case</code><code>recursive case</code><code>call stack</code><code>unwinding</code><code>StackOverflowError</code><code>recursive binary search</code><code>merge sort</code></div>
+    <p class="hint-r">Recall mode is on. Say the definition, then click the blurred text to check.</p>
+  </div>
+  <div class="road">
+    <div class="goals"><h4>By the end you can</h4><ul><li>Spot the base case and the recursive case in any method</li><li>Trace recursive calls on the stack, down and back up</li><li>Predict output order when printing comes before or after the call</li><li>Trace recursive binary search</li><li>Trace merge sort and explain why it beats selection sort</li></ul></div>
+    <div class="steps"><span class="time">About 15 minutes</span></div>
+  </div>
+
+  <div class="lvl" id="recursion-l1"><span class="n">1</span><div><h3>Basics: a method that calls itself</h3><p>Down to the base case, then back up</p></div></div>
+  <div class="grid2">
+    <div class="card"><h5>Real-life picture</h5><p>You're in a long queue and want to know your position. You ask the person in front, "what's your position?". They ask the person in front of them, and so on. The person at the front just says "1" (the base case). Each answer comes back down the line with 1 added.</p></div>
+    <div class="card"><h5>Every recursive method has</h5><ol><li>A <b>base case</b>: a simple input answered directly</li><li>A <b>recursive case</b>: calls itself on a <b>smaller</b> input</li><li>Progress: every call must move toward the base case</li></ol></div>
+  </div>
+  <h4 class="sub">Step through <code>fact(4)</code></h4>
+  <p class="lead">Watch the stack grow on the way down, then shrink as each call returns its answer.</p>
+  <div id="stepFact"></div>
+
+  <div class="lvl" id="recursion-l2"><span class="n">2</span><div><h3>Going deeper: tracing patterns</h3><p>Output order, return values, and binary search</p></div></div>
+  <h4 class="sub">Try it: trace recursive calls</h4>
+  <p class="lead">Each box is one call. Dashed means waiting for a call it made; faded means finished. Compare printDown and printUp: one line moved, and the output flips.</p>
+  <div id="trRec"></div>
+  <div class="think"><b class="t">The rule for output order</b><p>Code <b>before</b> the recursive call runs on the way down, in calling order. Code <b>after</b> the recursive call runs on the way back up, in reverse order. That's why printUp prints 1 2 3 even though it is called with 3 first.</p></div>
+  <h4 class="sub">Try it: recursive binary search</h4>
+  <p class="lead">The array is sorted. Each call looks at the middle and recurses into one half only.</p>
+  <div id="trBin"></div>
+
+  <div class="lvl" id="recursion-l3"><span class="n">3</span><div><h3>Under the hood: merge sort</h3><p>Divide, conquer, merge</p></div></div>
+  <div class="grid2">
+    <div class="card"><h5>The idea</h5><ol><li>Split the array in half</li><li>Sort each half (recursively)</li><li>Merge the two sorted halves by repeatedly taking the smaller front element</li></ol><p>Base case: a piece with 0 or 1 elements is already sorted.</p></div>
+    <div class="card"><h5>Why it's fast</h5><p>Halving n elements takes about log₂ n levels, and each level does about n work merging. Total: about <b>n log₂ n</b>. For a million elements that's roughly 20 million steps, compared with about 500 billion for selection sort's n²/2.</p></div>
+  </div>
+  <div class="legend"><span><i style="background:var(--pol)"></i>part being split or sorted</span><span><i style="background:var(--abs)"></i>left half during a merge</span><span><i style="background:var(--good)"></i>merged and sorted</span></div>
+  <div id="trMerge" style="margin-top:10px"></div>
+<script type="text/x-java" data-title="Forgetting the base case" data-out="Exception in thread &quot;main&quot; java.lang.StackOverflowError" data-err>
+public static int countDown(int n) {
+    System.out.println(n);
+    return countDown(n - 1);      // never stops: each call adds a stack frame
+}
+</script>
+  <div class="grid2">
+    <div class="card"><h5>Recursion vs loops</h5><p>Anything recursive can be written with a loop, and the other way round. Recursion shines when a problem naturally splits into smaller copies of itself: sorting, searching trees, exploring mazes, folders inside folders.</p></div>
+    <div class="card"><h5>College preview</h5><p>Recursion is central in a data structures course: trees, graph search and divide-and-conquer algorithms. You'll also prove recursive methods correct with <b>mathematical induction</b>, the same idea in maths.</p></div>
+  </div>
+  <!--more-->
+  <div class="lvl" id="recursion-m"><span class="n">+</span><div><h3>Master it: more examples and practice</h3><p>Quick reference, worked examples, common fixes and extra problems</p></div></div>
+  <h4 class="sub">How to trace any recursive call</h4>
+  <ol><li>Find the <b>base case</b>: the input that returns without calling itself.</li><li>Write one line per call, going down, until you reach the base case.</li><li>Fill in the return values going back <b>up</b>.</li><li>Check that each call moves closer to the base case. If not, you get a <code>StackOverflowError</code>.</li></ol><p>The exam asks you to trace recursion. It does not ask you to write it in the free-response section.</p>
+  <h4 class="sub">Worked examples</h4>
+  <p class="lead">Cover the output box, predict it, then check.</p>
+<script type="text/x-java" data-title="Printing before and after the call" data-out="3 2 1 1 2 3 ">
+public static void count(int n) {
+    if (n == 0) return;
+    System.out.print(n + " ");
+    count(n - 1);
+    System.out.print(n + " ");
+}
+// in main:
+count(3);
+</script>
+  <p class="lead">The first print runs on the way down (3 2 1). The second runs on the way back up (1 2 3).</p>
+<script type="text/x-java" data-title="Sum of digits" data-out="15">
+public static int digits(int n) {
+    if (n < 10) return n;
+    return n % 10 + digits(n / 10);
+}
+// in main:
+System.out.println(digits(4821));
+</script>
+  <p class="lead">1 + digits(482), then 2 + digits(48), then 8 + digits(4). Total 15.</p>
+<script type="text/x-java" data-title="Reversing a String" data-out="rats">
+public static String flip(String s) {
+    if (s.length() <= 1) return s;
+    return flip(s.substring(1)) + s.substring(0, 1);
+}
+// in main:
+System.out.println(flip("star"));
+</script>
+  <p class="lead">Flip the tail, then put the first letter at the end.</p>
+  <h4 class="sub">Common mistakes and their fixes</h4>
+  <div class="grid2" style="margin-top:0">
+<div><script type="text/x-java" data-title="Mistake" data-tone="bad">
+public static int sum(int n) {
+    return n + sum(n - 1);        // no base case
+}
+</script></div>
+<div><script type="text/x-java" data-title="Fix" data-tone="good">
+public static int sum(int n) {
+    if (n <= 0) return 0;
+    return n + sum(n - 1);
+}
+</script></div>
+  </div>
+  <p class="lead">Without a base case the calls never stop.</p>
+  <h4 class="sub">Extra practice problems</h4>
+  <div class="prac">
+    <div class="pq"><h5>Power by recursion <span class="diff e">Easy</span></h5><p>Write <code>public static int power(int base, int exp)</code> for exp &ge; 0 without a loop.</p>
+      <details><summary>Hint</summary><p>What is anything to the power 0?</p></details>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static int power(int base, int exp) {
+    if (exp == 0) return 1;
+    return base * power(base, exp - 1);
+}
+</script></details></div>
+  </div>
+<!--/more-->
+  <h4 class="sub">Exam traps</h4>
+  <ul class="traps">
+    <li>No base case, or one that's never reached, gives <code>StackOverflowError</code>.</li>
+    <li>Each call has its own copy of every parameter and local variable.</li>
+    <li>Code after the recursive call runs in reverse order, on the way back.</li>
+    <li>When tracing a return value, work back up from the base case and write each call's answer.</li>
+    <li>Binary search, recursive or not, only works on sorted data.</li>
+    <li>Merge sort needs extra temporary space for merging; selection and insertion sort don't.</li>
+  </ul>
+
+  <div class="lvl" id="recursion-p"><span class="n">✎</span><div><h3>Practice problems</h3><p>Trace on paper first, then open the solution</p></div></div>
+  <div class="prac">
+    <div class="pq"><h5>1. Return value <span class="diff e">Easy</span></h5><p>What does <code>mystery(7)</code> return?</p>
+<script type="text/x-java">
+public static int mystery(int n) {
+    if (n <= 0) {
+        return 0;
+    }
+    return n + mystery(n - 2);
+}
+</script>
+      <details><summary>Solution</summary><p>7 + mystery(5) = 7 + 5 + mystery(3) = 7 + 5 + 3 + mystery(1) = 7 + 5 + 3 + 1 + mystery(−1) = 7 + 5 + 3 + 1 + 0 = <b>16</b>.</p></details></div>
+    <div class="pq"><h5>2. Output order <span class="diff m">Medium</span></h5><p>What does <code>f("abc")</code> print?</p>
+<script type="text/x-java">
+public static void f(String s) {
+    if (s.length() > 0) {
+        f(s.substring(1));
+        System.out.print(s.substring(0, 1));
+    }
+}
+</script>
+      <details><summary>Solution</summary><p>The print comes after the call, so the letters print on the way back up: <b>cba</b>.</p></details></div>
+    <div class="pq"><h5>3. Count the calls <span class="diff m">Medium</span></h5><p>How many times is <code>fib</code> called in total for <code>fib(4)</code>?</p>
+<script type="text/x-java">
+public static int fib(int n) {
+    if (n <= 1) {
+        return n;
+    }
+    return fib(n - 1) + fib(n - 2);
+}
+</script>
+      <details><summary>Solution</summary><p>Draw the tree: fib(4) calls fib(3) and fib(2); fib(3) calls fib(2) and fib(1); each fib(2) calls fib(1) and fib(0). That's 1 + 2 + 4 + 2 = <b>9</b> calls. Notice fib(2) is computed twice: this method is very slow for large n.</p></details></div>
+    <div class="pq"><h5>4. Write it (college practice) <span class="diff h">Hard</span></h5><p>Write a recursive <code>power(int base, int exp)</code> for exp ≥ 0.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static int power(int base, int exp) {
+    if (exp == 0) {
+        return 1;                          // base case
+    }
+    return base * power(base, exp - 1);    // smaller problem: exp - 1
+}
+</script></details></div>
+  </div>
+  <div class="lvl" id="recursion-q"><span class="n">?</span><div><h3>Check yourself</h3><p>Predict before you click</p></div></div>
+  <div class="qz" data-quiz="recursion"></div>
+  <p class="hint-r" style="margin-top:14px"><b>Want a lot more practice on this unit?</b> <a href="#bank4">Open the Unit 4 question bank (72 questions, practice or exam mode)</a></p>
+</section>

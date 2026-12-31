@@ -1,0 +1,32 @@
+<section class="tab" data-tab="revise" style="--c:var(--acc)">
+  <div class="sec-head"><span class="chip-l">Exam prep</span><h2>Revise &amp; quiz</h2></div>
+  <h4 class="sub" style="margin-top:6px">One-page cheat sheet, in AP order</h4>
+  <div class="scroll-x"><table class="cmp cheat">
+    <tr><th>Idea</th><th>Definition to memorise</th><th>Keywords</th><th>Picture</th></tr>
+    <tr><td style="color:var(--cls)">Variable / expression</td><td>A typed, named storage location; an expression evaluates to one value of a definite type (int ÷ int is int)</td><td><code>int</code> <code>double</code> <code>%</code> casting</td><td>Labelled boxes</td></tr>
+    <tr><td style="color:var(--enc)">Method</td><td>A named block of code; arguments are copied into parameters; non-void methods return one value</td><td>signature, <code>void</code>, <code>static</code>, <code>Math</code></td><td>A machine with input slots</td></tr>
+    <tr><td style="color:var(--cls)">Class / object</td><td>A class is a type that bundles fields and methods; an object is an instance with its own identity, state and behaviour</td><td><code>class</code> <code>new</code> <code>this</code> <code>static</code></td><td>Cookie cutter</td></tr>
+    <tr><td style="color:var(--str)">String</td><td>An immutable, indexed sequence of characters (0 to length() − 1); methods return new Strings</td><td><code>substring</code> <code>indexOf</code> <code>equals</code> <code>compareTo</code></td><td>Beads on a necklace</td></tr>
+    <tr><td>Memory</td><td>Locals on the stack, objects on the heap; object variables hold references; always pass-by-value</td><td><code>null</code> <code>==</code> <code>.equals()</code> GC</td><td>Notepad and warehouse</td></tr>
+    <tr><td style="color:var(--pol)">Boolean logic</td><td>Expressions that evaluate to true or false; selection statements choose which code runs</td><td><code>&amp;&amp;</code> <code>||</code> <code>!</code> short-circuit, De Morgan</td><td>Fork in the road</td></tr>
+    <tr><td style="color:var(--abs)">Loop</td><td>Repeats a block while a condition is true; nested loops run the inner loop fully for each outer pass</td><td><code>while</code> <code>for</code> trace table, n²</td><td>Start, test, step</td></tr>
+    <tr><td style="color:var(--enc)">Encapsulation</td><td>Bundle data with the methods that use it, and hide the data so it only changes through those methods</td><td><code>private</code> getters, setters, invariants</td><td>ATM</td></tr>
+    <tr><td style="color:var(--inh)">Constructor / scope</td><td>A constructor gives every field a valid start; a variable exists only inside the block that declares it</td><td>accessor, mutator, <code>this</code>, shadowing</td><td>Day-one setup</td></tr>
+    <tr><td style="color:var(--arr)">Array</td><td>A fixed-size, same-type collection reached by index 0 to length − 1; an object</td><td><code>new int[n]</code> <code>a.length</code> <code>a[i]</code> for-each</td><td>Numbered lockers</td></tr>
+    <tr><td style="color:var(--enc)">ArrayList</td><td>A resizable list of object references; elements shift when you add or remove in the middle</td><td><code>add</code> <code>get</code> <code>set</code> <code>remove</code> <code>size()</code></td><td>A queue that closes gaps</td></tr>
+    <tr><td style="color:var(--grd)">2D array</td><td>An array of arrays; <code>grid[r][c]</code>; <code>grid.length</code> rows, <code>grid[0].length</code> columns</td><td>row-major, column-major, jagged</td><td>Seating chart</td></tr>
+    <tr><td style="color:var(--pol)">Data set / wrappers</td><td>Records loaded from a file into a list of objects; Integer and Double wrap primitives as objects</td><td><code>Scanner</code> <code>File</code> <code>split</code> <code>parseInt</code></td><td>Spreadsheet to objects</td></tr>
+    <tr><td style="color:var(--grd)">Recursion</td><td>A method that calls itself on a smaller problem until it reaches a base case</td><td>base case, call stack, merge sort</td><td>Asking down a queue</td></tr>
+    <tr><td style="color:var(--inh)">Inheritance*</td><td>A subclass acquires a superclass's members with <code>extends</code>, adds its own and overrides some (is-a)</td><td><code>extends</code> <code>super</code> <code>@Override</code></td><td>Family tree</td></tr>
+    <tr><td style="color:var(--pol)">Polymorphism*</td><td>One call works on many types; compile time checks the reference type, run time runs the object's method</td><td>overriding, overloading, casting</td><td>Universal remote</td></tr>
+    <tr><td style="color:var(--abs)">Abstraction*</td><td>Show what an object does, hide how; contracts via abstract classes and interfaces</td><td><code>abstract</code> <code>interface</code> <code>implements</code></td><td>Car dashboard</td></tr>
+  </table></div>
+  <p style="margin-top:8px;color:var(--muted)">* College prep, not on the AP exam.</p>
+  <h4 class="sub">Flashcards</h4>
+  <p class="lead">Tap a card to flip it. Answer out loud first.</p>
+  <div class="fcs" id="fcs"></div>
+  <h4 class="sub">Mixed quiz</h4>
+  <p class="lead">15 questions drawn from every topic. Press <b>New set</b> for a different mix; there are over 100 in the bank.</p>
+  <div class="row" style="margin-bottom:10px"><button class="btn" id="qNew" type="button">New set of 15</button><label class="done" style="font-weight:600"><input type="checkbox" id="qAPOnly" checked> AP topics only</label></div>
+  <div class="qz" id="quiz"></div>
+</section>

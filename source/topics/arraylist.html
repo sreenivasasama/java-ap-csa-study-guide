@@ -1,0 +1,236 @@
+<section class="tab" data-tab="arraylist" style="--c:var(--enc)">
+  <div class="sec-head"><span class="chip-l">AP Unit 4 · Topics 4.8–4.10</span><h2>ArrayList</h2></div>
+  <p class="apnote ap"><b>On the AP exam:</b> Unit 4, Data Collections (30–40%). One free-response question is "Data Analysis with ArrayList". Removing items while looping is the most-missed skill.</p>
+  <div class="def">
+    <div class="dl">Definition</div>
+    <p class="formal blur">An <b><code>ArrayList&lt;E&gt;</code></b> is a resizable, ordered list of object references from the <code>java.util</code> package. Its size changes as elements are added and removed, and elements are reached through methods (<code>add</code>, <code>get</code>, <code>set</code>, <code>remove</code>, <code>size</code>) rather than <code>[ ]</code>. It holds objects only, so primitive values are stored through their <b>wrapper classes</b> (<code>Integer</code>, <code>Double</code>).</p>
+    <div class="dl">In plain words</div>
+    <p class="plain blur">An array that can grow and shrink. When you remove an item, everything after it slides left to close the gap; when you insert, everything slides right.</p>
+    <div class="kw"><code>ArrayList&lt;E&gt;</code><code>import java.util.ArrayList</code><code>add</code><code>get</code><code>set</code><code>remove</code><code>size()</code><code>Integer</code><code>autoboxing</code><code>IndexOutOfBoundsException</code></div>
+    <p class="hint-r">Recall mode is on. Say the definition, then click the blurred text to check.</p>
+  </div>
+  <div class="road">
+    <div class="goals"><h4>By the end you can</h4><ul><li>Use every AP ArrayList method and know what each returns</li><li>Predict indexes after inserts and removals</li><li>Traverse with <code>for</code>, <code>while</code> and for-each</li><li>Remove elements safely while looping</li><li>Choose between an array and an ArrayList</li></ul></div>
+    <div class="steps"><span class="time">About 15 minutes</span></div>
+  </div>
+
+  <div class="lvl" id="arraylist-l1"><span class="n">1</span><div><h3>Basics: a list that resizes</h3><p>The six methods to know</p></div></div>
+  <div class="scroll-x"><table class="cmp">
+    <tr><th>Method</th><th>What it does</th><th>Returns</th></tr>
+    <tr><td><code>size()</code></td><td>number of elements</td><td><code>int</code></td></tr>
+    <tr><td><code>add(obj)</code></td><td>appends to the end</td><td><code>boolean</code> (always true)</td></tr>
+    <tr><td><code>add(index, obj)</code></td><td>inserts at index; later elements shift <b>right</b></td><td>nothing (<code>void</code>)</td></tr>
+    <tr><td><code>get(index)</code></td><td>reads the element at index</td><td>the element</td></tr>
+    <tr><td><code>set(index, obj)</code></td><td>replaces the element at index</td><td>the <b>old</b> element</td></tr>
+    <tr><td><code>remove(index)</code></td><td>removes it; later elements shift <b>left</b></td><td>the removed element</td></tr>
+  </table></div>
+  <h4 class="sub">Try it: ArrayList playground</h4>
+  <p class="lead">Watch which elements move. Try <code>add(1, 15)</code>, then <code>remove(0)</code>, then <code>get(3)</code>.</p>
+  <div class="lab">
+    <div class="row"><label class="fld">index<input id="alIdx" type="number" value="1" style="width:70px"></label><label class="fld">value<input id="alVal" type="number" value="15" style="width:80px"></label></div>
+    <div class="row">
+      <button class="btn" type="button" data-op="add">add(value)</button><button class="btn" type="button" data-op="addAt">add(index, value)</button><button class="btn ghost" type="button" data-op="set">set(index, value)</button><button class="btn ghost" type="button" data-op="get">get(index)</button><button class="btn warn" type="button" data-op="remove">remove(index)</button><button class="btn ghost" type="button" data-op="reset">Reset</button>
+    </div>
+    <div class="t-vis"><div id="alCells"></div><div class="lbl" style="margin-top:8px">list.size() = <span id="alSize" style="color:var(--c)"></span></div></div>
+    <div class="code nonum" id="alLine"></div>
+    <div class="msg" id="alMsg"></div>
+  </div>
+  <h4 class="sub">Array or ArrayList?</h4>
+  <div class="scroll-x"><table class="cmp">
+    <tr><th></th><th>Array</th><th>ArrayList</th></tr>
+    <tr><td>Create</td><td><code>int[] a = new int[5];</code></td><td><code>ArrayList&lt;Integer&gt; list = new ArrayList&lt;Integer&gt;();</code></td></tr>
+    <tr><td>Size</td><td>fixed: <code>a.length</code></td><td>changes: <code>list.size()</code></td></tr>
+    <tr><td>Read / write</td><td><code>a[i]</code>, <code>a[i] = x</code></td><td><code>list.get(i)</code>, <code>list.set(i, x)</code></td></tr>
+    <tr><td>Holds</td><td>primitives or objects</td><td>objects only (use <code>Integer</code>, not <code>int</code>)</td></tr>
+    <tr><td>Best when</td><td>the count is known and fixed</td><td>items come and go</td></tr>
+  </table></div>
+
+  <div class="lvl" id="arraylist-l2"><span class="n">2</span><div><h3>Going deeper: traversing and removing</h3><p>The skip bug, and three ways to avoid it</p></div></div>
+  <h4 class="sub">Try it: remove the even numbers</h4>
+  <p class="lead">Start with the buggy version. Predict the final list, then step through and watch which element gets skipped. Then try the two fixes.</p>
+  <div id="trAL"></div>
+<script type="text/x-java" data-title="Never add or remove inside a for-each loop" data-out="Exception in thread &quot;main&quot; java.util.ConcurrentModificationException" data-err>
+for (Integer n : list) {
+    if (n % 2 == 0) {
+        list.remove(n);     // changing the list while for-each walks it
+    }
+}
+</script>
+  <h4 class="sub">Standard ArrayList algorithms</h4>
+  <div class="grid2" style="margin-top:0">
+<script type="text/x-java" data-title="Build a new list from matching items">
+public static ArrayList<String> longWords(ArrayList<String> words, int min) {
+    ArrayList<String> result = new ArrayList<String>();
+    for (String w : words) {          // reading only: for-each is fine
+        if (w.length() >= min) {
+            result.add(w);
+        }
+    }
+    return result;
+}
+</script>
+<script type="text/x-java" data-title="Find the best object by one of its fields">
+public static Student topStudent(ArrayList<Student> list) {
+    Student best = list.get(0);
+    for (int i = 1; i < list.size(); i++) {
+        if (list.get(i).getGpa() > best.getGpa()) {
+            best = list.get(i);
+        }
+    }
+    return best;
+}
+</script>
+  </div>
+  <div class="think"><b class="t">Autoboxing</b><p><code>list.add(5)</code> automatically wraps 5 in an <code>Integer</code> object (autoboxing), and <code>int x = list.get(0);</code> unwraps it (unboxing). It's automatic, but if an element is <code>null</code>, unboxing it throws <code>NullPointerException</code>. More in the Files &amp; data tab.</p></div>
+
+  <div class="lvl" id="arraylist-l3"><span class="n">3</span><div><h3>Under the hood: an array in disguise</h3><p>How it grows, and what each operation costs</p></div></div>
+  <div class="grid2">
+    <div class="card"><h5>How it grows</h5><p>Inside, an ArrayList keeps an ordinary array that is a bit bigger than needed. When that array fills up, it creates a larger one (in Java's standard version, about 1.5 times bigger), copies everything over, and carries on. Copying is rare, so adding at the end is fast on average.</p></div>
+    <div class="card"><h5>Generics</h5><p>The <code>&lt;Integer&gt;</code> part is a <b>type parameter</b>. The compiler checks that only Integers go in, so <code>list.add("hi")</code> is a compile error and <code>get</code> needs no cast. Primitives can't be type parameters: <code>ArrayList&lt;int&gt;</code> won't compile.</p></div>
+  </div>
+  <div class="scroll-x"><table class="cmp">
+    <tr><th>Operation</th><th>Cost for n elements</th><th>Why</th></tr>
+    <tr><td><code>get(i)</code>, <code>set(i, x)</code></td><td>O(1)</td><td>direct index into the hidden array</td></tr>
+    <tr><td><code>add(x)</code> at the end</td><td>O(1) on average</td><td>occasional grow-and-copy</td></tr>
+    <tr><td><code>add(0, x)</code>, <code>remove(0)</code></td><td>O(n)</td><td>every later element shifts</td></tr>
+    <tr><td>search for a value</td><td>O(n)</td><td>check each element</td></tr>
+  </table></div>
+  <div class="think"><b class="t">College preview</b><p>In college you'll write <code>List&lt;String&gt; names = new ArrayList&lt;&gt;();</code>, declaring the variable with the <code>List</code> interface (see Abstraction). You'll also meet <code>LinkedList</code>, where inserting at the front is fast but <code>get(i)</code> is slow. That's the kind of trade-off a data structures course is all about.</p></div>
+  <!--more-->
+  <div class="lvl" id="arraylist-m"><span class="n">+</span><div><h3>Master it: more examples and practice</h3><p>Quick reference, worked examples, common fixes and extra problems</p></div></div>
+  <h4 class="sub">Methods on the Quick Reference</h4>
+  <div class="scroll-x"><table class="cmp">
+<tr><th>Call</th><th>Does</th><th>Returns</th></tr>
+<tr><td><code>add(x)</code></td><td>Appends at the end</td><td><code>true</code></td></tr>
+<tr><td><code>add(i, x)</code></td><td>Inserts at i; later items shift right</td><td>nothing</td></tr>
+<tr><td><code>get(i)</code></td><td>Reads position i</td><td>the element</td></tr>
+<tr><td><code>set(i, x)</code></td><td>Replaces position i</td><td>the <b>old</b> element</td></tr>
+<tr><td><code>remove(i)</code></td><td>Deletes position i; later items shift left</td><td>the removed element</td></tr>
+<tr><td><code>size()</code></td><td>Counts elements</td><td>an <code>int</code></td></tr>
+</table></div><p>With <code>ArrayList&lt;Integer&gt;</code>, <code>list.remove(0)</code> removes the item at <b>index</b> 0, not the value 0.</p>
+  <h4 class="sub">Worked examples</h4>
+  <p class="lead">Cover the output box, predict it, then check.</p>
+<script type="text/x-java" data-title="set and remove hand back the old value" data-out="b
+a
+[z, c]">
+ArrayList<String> list = new ArrayList<String>();
+list.add("a");
+list.add("b");
+list.add("c");
+System.out.println(list.set(1, "z"));
+System.out.println(list.remove(0));
+System.out.println(list);
+</script>
+  <p class="lead">These return values let you keep what you replaced or removed.</p>
+<script type="text/x-java" data-title="Keeping a list sorted while inserting" data-out="[1, 2, 5, 8]">
+ArrayList<Integer> list = new ArrayList<Integer>();
+int[] input = {5, 2, 8, 1};
+for (int x : input) {
+    int i = 0;
+    while (i < list.size() && list.get(i) < x) {
+        i++;
+    }
+    list.add(i, x);
+}
+System.out.println(list);
+</script>
+  <p class="lead">Walk past everything smaller, then insert there. The i &lt; list.size() test comes first so get is never out of bounds.</p>
+  <h4 class="sub">Common mistakes and their fixes</h4>
+  <div class="grid2" style="margin-top:0">
+<div><script type="text/x-java" data-title="Mistake" data-tone="bad">
+for (int i = 0; i < list.size(); i++) {
+    if (list.get(i) < 0) list.remove(i);     // skips neighbours
+}
+</script></div>
+<div><script type="text/x-java" data-title="Fix" data-tone="good">
+for (int i = list.size() - 1; i >= 0; i--) {
+    if (list.get(i) < 0) list.remove(i);
+}
+</script></div>
+  </div>
+  <p class="lead">Going backwards, the items that shift have already been checked.</p>
+  <div class="grid2" style="margin-top:0">
+<div><script type="text/x-java" data-title="Mistake" data-tone="bad">
+if (names.get(i) == target)
+</script></div>
+<div><script type="text/x-java" data-title="Fix" data-tone="good">
+if (names.get(i).equals(target))
+</script></div>
+  </div>
+  <p class="lead">List elements are objects. Compare Strings and other objects with equals.</p>
+  <h4 class="sub">Extra practice problems</h4>
+  <div class="prac">
+    <div class="pq"><h5>Remove short words <span class="diff m">Medium</span></h5><p>Write <code>public static void removeShort(ArrayList&lt;String&gt; words, int min)</code> that removes every word shorter than min.</p>
+      <details><summary>Hint</summary><p>Traverse from the back.</p></details>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static void removeShort(ArrayList<String> words, int min) {
+    for (int i = words.size() - 1; i >= 0; i--) {
+        if (words.get(i).length() < min) {
+            words.remove(i);
+        }
+    }
+}
+</script></details></div>
+  </div>
+<!--/more-->
+  <h4 class="sub">Exam traps</h4>
+  <ul class="traps">
+    <li><code>list.size()</code> for ArrayList, <code>a.length</code> for arrays, <code>s.length()</code> for Strings.</li>
+    <li>A forward loop that calls <code>remove(i)</code> skips the element that slides into position i.</li>
+    <li>Don't add or remove inside a for-each loop: <code>ConcurrentModificationException</code>.</li>
+    <li><code>set</code> returns the <b>old</b> element; <code>remove</code> returns the removed element.</li>
+    <li><code>add(index, x)</code> allows <code>index == size()</code> (append); <code>get(size())</code> throws <code>IndexOutOfBoundsException</code>.</li>
+    <li><code>ArrayList&lt;int&gt;</code> is illegal: use <code>ArrayList&lt;Integer&gt;</code>.</li>
+    <li>Don't forget <code>import java.util.ArrayList;</code> in a full program.</li>
+  </ul>
+
+  <div class="lvl" id="arraylist-p"><span class="n">✎</span><div><h3>Practice problems</h3><p>Write the code on paper or in an editor first, then open the solution</p></div></div>
+  <div class="prac">
+    <div class="pq"><h5>1. Trace the list <span class="diff e">Easy</span></h5><p>Starting from <code>[10, 20, 30]</code>, what is the list after <code>add(1, 15)</code>, <code>remove(2)</code>, <code>set(0, 5)</code>?</p>
+      <details><summary>Solution</summary><p><code>add(1, 15)</code> gives [10, 15, 20, 30]. <code>remove(2)</code> removes 20: [10, 15, 30]. <code>set(0, 5)</code> gives <b>[5, 15, 30]</b>.</p></details></div>
+    <div class="pq"><h5>2. Remove short words <span class="diff m">Medium</span></h5><p>Write <code>public static void removeShort(ArrayList&lt;String&gt; words, int min)</code> that removes every word shorter than <code>min</code>.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static void removeShort(ArrayList<String> words, int min) {
+    for (int i = words.size() - 1; i >= 0; i--) {     // backwards: no skipping
+        if (words.get(i).length() < min) {
+            words.remove(i);
+        }
+    }
+}
+</script></details></div>
+    <div class="pq"><h5>3. Above average <span class="diff m">Medium</span></h5><p>Write a method that returns a new <code>ArrayList&lt;Integer&gt;</code> containing only the values greater than the list's average. Assume the list isn't empty.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static ArrayList<Integer> aboveAverage(ArrayList<Integer> nums) {
+    int sum = 0;
+    for (int n : nums) {
+        sum += n;
+    }
+    double avg = (double) sum / nums.size();
+    ArrayList<Integer> result = new ArrayList<Integer>();
+    for (int n : nums) {
+        if (n > avg) {
+            result.add(n);
+        }
+    }
+    return result;
+}
+</script></details></div>
+    <div class="pq"><h5>4. Insert in order <span class="diff h">Hard</span></h5><p>Given a list of Integers already in increasing order, write <code>insertSorted(ArrayList&lt;Integer&gt; list, int value)</code> that inserts value in the right place.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static void insertSorted(ArrayList<Integer> list, int value) {
+    int i = 0;
+    while (i < list.size() && list.get(i) < value) {   // guard first!
+        i++;
+    }
+    list.add(i, value);      // i == size() appends at the end
+}
+</script></details></div>
+  </div>
+  <div class="lvl" id="arraylist-q"><span class="n">?</span><div><h3>Check yourself</h3><p>Predict before you click</p></div></div>
+  <div class="qz" data-quiz="arraylist"></div>
+  <p class="hint-r" style="margin-top:14px"><b>Want a lot more practice on this unit?</b> <a href="#bank4">Open the Unit 4 question bank (72 questions, practice or exam mode)</a></p>
+</section>

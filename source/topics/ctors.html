@@ -1,0 +1,302 @@
+<section class="tab" data-tab="ctors" style="--c:var(--inh)">
+  <div class="sec-head"><span class="chip-l">AP Unit 3 · Topics 3.1–3.9</span><h2>Constructors &amp; methods</h2></div>
+  <p class="apnote ap"><b>On the AP exam:</b> Unit 3, Class Creation. One free-response question asks you to write a complete class from a description. This tab is the recipe.</p>
+  <div class="def">
+    <div class="dl">Definition</div>
+    <p class="formal blur">A <b>constructor</b> runs when an object is created with <code>new</code>. It has the class's name, no return type, and its job is to give every instance variable a valid starting value. A <b>method</b> defines a behaviour: an <b>accessor</b> reports on the object's state, a <b>mutator</b> changes it, and other methods compute results. Every variable has a <b>scope</b>: parameters and local variables exist only during one method call, while instance variables last as long as their object.</p>
+    <div class="dl">In plain words</div>
+    <p class="plain blur">The constructor sets the object up properly on day one. Methods are what you can ask the object to do afterwards. A variable can only be seen inside the curly braces where it was born.</p>
+    <div class="kw"><code>constructor</code><code>accessor</code><code>mutator</code><code>return</code><code>void</code><code>scope</code><code>local variable</code><code>instance variable</code><code>static</code><code>this</code><code>null</code></div>
+    <p class="hint-r">Recall mode is on. Say the definition, then click the blurred text to check.</p>
+  </div>
+  <div class="road">
+    <div class="goals"><h4>By the end you can</h4><ul><li>Turn a written description into a complete class</li><li>Write constructors that leave every field valid</li><li>Write accessors, mutators and calculation methods</li><li>Explain what happens when methods take or return object references</li><li>Use <code>static</code> correctly and apply the scope rules</li><li>Discuss the impact of program design (topics 3.1–3.2)</li></ul></div>
+    <div class="steps"><span class="time">About 15 minutes</span></div>
+  </div>
+
+  <div class="lvl" id="ctors-l1"><span class="n">1</span><div><h3>Basics: the class-design recipe</h3><p>From a description to working code</p></div></div>
+  <div class="grid2">
+    <div class="card"><h5>Six steps for any class question</h5><ol><li>Read the description and list what each object must <b>remember</b>: those are the instance variables</li><li>Make them all <code>private</code></li><li>Write the constructor(s) to set <b>every</b> field</li><li>Write accessors (<code>getX</code>) for values others need</li><li>Write the behaviours, enforcing the rules</li><li>Check: does each method return the right type on every path?</li></ol></div>
+    <div class="card"><h5>The description (sample, made up for practice)</h5><p>A <b>WaterTracker</b> records how many millilitres someone drinks each day. It's created with a daily goal. <code>addDay(int ml)</code> records one day. <code>daysMetGoal()</code> returns how many days reached the goal. <code>averageIntake()</code> returns the average per day as a <code>double</code>, or 0.0 if no days are recorded.</p><p>What must it remember? The goal, the number of days, the total, and the count of days that met the goal.</p></div>
+  </div>
+<script type="text/x-java" data-title="WaterTracker: one full solution">
+public class WaterTracker {
+    private int goal;          // set once, in the constructor
+    private int days;          // how many days were recorded
+    private int total;         // total ml over all days
+    private int goalDays;      // days that reached the goal
+
+    public WaterTracker(int dailyGoal) {
+        goal = dailyGoal;
+        days = 0;              // optional (ints default to 0), but clear
+        total = 0;
+        goalDays = 0;
+    }
+
+    public void addDay(int ml) {           // mutator
+        days++;
+        total += ml;
+        if (ml >= goal) {
+            goalDays++;
+        }
+    }
+
+    public int daysMetGoal() {             // accessor
+        return goalDays;
+    }
+
+    public double averageIntake() {
+        if (days == 0) {
+            return 0.0;                    // avoid dividing by zero
+        }
+        return (double) total / days;
+    }
+}
+</script>
+  <div class="think"><b class="t">Design choice: store totals, not every value</b><p>The class never stores each day's amount, because no method needs it. Storing just the running totals is simpler. If a later method needed "the best day", you would add a field for it. Choosing what to store is the design.</p></div>
+
+  <div class="lvl" id="ctors-l2"><span class="n">2</span><div><h3>Going deeper: references, static and scope</h3><p>Topics 3.6–3.9</p></div></div>
+  <h4 class="sub">Passing and returning object references</h4>
+  <p class="lead">Step through. Notice which calls change an existing object and which create a new one.</p>
+  <div id="stepBox"></div>
+  <h4 class="sub">Instance vs static members</h4>
+<script type="text/x-java" data-title="A class variable shared by every object">
+public class Ticket {
+    private static int nextNumber = 1;     // one copy for the whole class
+    private int number;                    // one copy per Ticket
+
+    public Ticket() {
+        number = nextNumber;
+        nextNumber++;
+    }
+    public int getNumber() { return number; }
+
+    public static int ticketsIssued() {    // static: no object needed
+        return nextNumber - 1;             // can't use 'number' or 'this' here
+    }
+}
+</script>
+  <h4 class="sub">Try it: scope checker</h4>
+  <p class="lead">Click any line of this class to see which variables exist on that line.</p>
+  <div class="lab">
+    <div class="split" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)"><div class="code scopecode" id="scCode"></div><div><div class="lbl" style="margin-bottom:6px">In scope on line <span id="scLine" style="color:var(--c)"></span></div><div class="chips" id="scChips"></div><p class="msg" id="scMsg" style="margin-top:10px"></p></div></div>
+  </div>
+  <h4 class="sub"><code>this</code> and shadowing (topic 3.9)</h4>
+  <div class="grid2" style="margin-top:0">
+<script type="text/x-java" data-title="Bug: the field is never set" data-tone="bad">
+public class Pet {
+    private String name;
+    public Pet(String name) {
+        name = name;            // parameter = itself
+    }
+}
+// new Pet("Rex") has name == null
+</script>
+<script type="text/x-java" data-title="Fixed with this" data-tone="good">
+public class Pet {
+    private String name;
+    public Pet(String name) {
+        this.name = name;       // field = parameter
+    }
+}
+</script>
+  </div>
+  <p>A local variable or parameter with the same name as a field <b>shadows</b> it inside that method. <code>this.name</code> always means the field. A related bug: writing <code>String name = n;</code> inside the constructor declares a new local variable and leaves the field <code>null</code>.</p>
+
+  <div class="lvl" id="ctors-l3"><span class="n">3</span><div><h3>Under the hood: design and its impact (topics 3.1–3.2)</h3><p>Why good structure matters beyond the exam</p></div></div>
+  <div class="grid2">
+    <div class="card"><h5>Two kinds of abstraction</h5><ul><li><b>Procedural abstraction</b>: a method hides <i>how</i> a task is done. You call <code>averageIntake()</code> without knowing the formula.</li><li><b>Data abstraction</b>: a class hides <i>how</i> data is stored. Users of <code>WaterTracker</code> never see the fields.</li></ul><p>Breaking a big problem into classes and methods like this is called <b>decomposition</b>.</p></div>
+    <div class="card"><h5>Design has real consequences</h5><ul><li><b>Reliability</b>: in 1996 the Ariane 5 rocket was destroyed seconds after launch because a 64-bit floating-point value was converted to a 16-bit integer that couldn't hold it: an overflow bug.</li><li><b>Privacy and security</b>: encapsulation and validation stop bad data getting in.</li><li><b>Accessibility</b>: software should work for people with different abilities.</li><li><b>Intellectual property</b>: reuse code only when its licence allows, and credit it.</li></ul></div>
+  </div>
+<script type="text/x-java" data-title="Constructor overloading and chaining with this(...)">
+public class Point {
+    private int x, y;
+    public Point(int x, int y) { this.x = x; this.y = y; }
+    public Point() { this(0, 0); }            // reuse the main constructor
+    public Point(Point other) {               // copy constructor
+        this(other.x, other.y);
+    }
+}
+</script>
+  <!--more-->
+  <div class="lvl" id="ctors-m"><span class="n">+</span><div><h3>Master it: more examples and practice</h3><p>Quick reference, worked examples, common fixes and extra problems</p></div></div>
+  <h4 class="sub">Where does a variable live?</h4>
+  <div class="scroll-x"><table class="cmp">
+<tr><th>Kind</th><th>Declared</th><th>One copy per</th><th>Default value</th></tr>
+<tr><td>Instance variable</td><td>in the class</td><td>object</td><td><code>0</code>, <code>0.0</code>, <code>false</code>, <code>null</code></td></tr>
+<tr><td>Static variable</td><td>in the class, with <code>static</code></td><td>class (shared)</td><td>same as above</td></tr>
+<tr><td>Local variable</td><td>in a method or block</td><td>method call</td><td>none: assign it first</td></tr>
+<tr><td>Parameter</td><td>in the header</td><td>method call</td><td>the argument</td></tr>
+</table></div>
+  <h4 class="sub">Worked examples</h4>
+  <p class="lead">Cover the output box, predict it, then check.</p>
+<script type="text/x-java" data-title="A static variable is shared by every object" data-out="100 101">
+public static class Ticket {
+    private static int next = 100;
+    private int number;
+
+    public Ticket() {
+        number = next;
+        next++;
+    }
+
+    public int getNumber() { return number; }
+}
+// in main:
+Ticket a = new Ticket();
+Ticket b = new Ticket();
+System.out.println(a.getNumber() + " " + b.getNumber());
+</script>
+  <p class="lead">There is one next for the whole class and one number in each object. This is how automatic ID numbers work.</p>
+<script type="text/x-java" data-title="this.name = name" data-out="Momo">
+public static class Pet {
+    private String name;
+
+    public Pet(String name) {
+        this.name = name;
+    }
+
+    public String getName() { return name; }
+}
+// in main:
+System.out.println(new Pet("Momo").getName());
+</script>
+  <p class="lead">The parameter hides the instance variable of the same name. this.name means &quot;the one belonging to this object&quot;.</p>
+  <h4 class="sub">Common mistakes and their fixes</h4>
+  <div class="grid2" style="margin-top:0">
+<div><script type="text/x-java" data-title="Mistake" data-tone="bad">
+public void Student(String n) {      // a method, not a constructor
+    name = n;
+}
+</script></div>
+<div><script type="text/x-java" data-title="Fix" data-tone="good">
+public Student(String n) {
+    name = n;
+}
+</script></div>
+  </div>
+  <p class="lead">A constructor has no return type at all.</p>
+  <div class="grid2" style="margin-top:0">
+<div><script type="text/x-java" data-title="Mistake" data-tone="bad">
+public Student(String name) {
+    name = name;                     // assigns the parameter to itself
+}
+</script></div>
+<div><script type="text/x-java" data-title="Fix" data-tone="good">
+public Student(String name) {
+    this.name = name;
+}
+</script></div>
+  </div>
+  <p class="lead">Without this, both names mean the parameter and the field stays null.</p>
+  <h4 class="sub">Extra practice problems</h4>
+  <div class="prac">
+    <div class="pq"><h5>Running best score <span class="diff m">Medium</span></h5><p>Write class <code>Game</code> whose constructor takes a score. Each object has its own score, and the class remembers the highest score of all games in <code>getBest()</code>. Scores are never negative.</p>
+      <details><summary>Hint</summary><p>The best value must be <code>static</code>.</p></details>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public class Game {
+    private static int best = 0;
+    private int score;
+
+    public Game(int score) {
+        this.score = score;
+        if (score > best) {
+            best = score;
+        }
+    }
+
+    public int getScore() {
+        return score;
+    }
+
+    public static int getBest() {
+        return best;
+    }
+}
+</script></details></div>
+  </div>
+<!--/more-->
+  <h4 class="sub">Exam traps</h4>
+  <ul class="traps">
+    <li>A constructor has <b>no</b> return type. <code>public void WaterTracker(int g)</code> is an ordinary method, and the constructor is missing.</li>
+    <li>Declaring <code>int goal = g;</code> inside the constructor creates a local variable; the field stays 0.</li>
+    <li>A method promised to return a value must return one on <b>every</b> path, or it won't compile.</li>
+    <li>Integer division in averages: cast with <code>(double) total / days</code>.</li>
+    <li>Static methods can't use instance variables or <code>this</code>.</li>
+    <li>Instance variables should be <code>private</code>; the free-response rubric expects it.</li>
+    <li>Don't print in a method that should <code>return</code> a value.</li>
+  </ul>
+
+  <div class="lvl" id="ctors-p"><span class="n">✎</span><div><h3>Practice problems</h3><p>Write the code on paper or in an editor first, then open the solution</p></div></div>
+  <div class="prac">
+    <div class="pq"><h5>1. Rectangle <span class="diff e">Easy</span></h5><p>Write a class <code>Rectangle</code> with a constructor taking width and height, plus <code>getArea()</code> and <code>isSquare()</code>.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public class Rectangle {
+    private int width;
+    private int height;
+    public Rectangle(int w, int h) {
+        width = w;
+        height = h;
+    }
+    public int getArea() {
+        return width * height;
+    }
+    public boolean isSquare() {
+        return width == height;
+    }
+}
+</script></details></div>
+    <div class="pq"><h5>2. Find the bug <span class="diff e">Easy</span></h5><p>Why does <code>new Counter(5).getStart()</code> return 0?</p>
+<script type="text/x-java">
+public class Counter {
+    private int start;
+    public Counter(int s) {
+        int start = s;
+    }
+    public int getStart() { return start; }
+}
+</script>
+      <details><summary>Solution</summary><p><code>int start = s;</code> declares a new local variable that disappears when the constructor ends. The field keeps its default, 0. Write <code>start = s;</code>.</p></details></div>
+    <div class="pq"><h5>3. ScoreBoard <span class="diff m">Medium</span></h5><p>A <code>ScoreBoard</code> is created with two team names. <code>addPoints(String team, int pts)</code> adds points to the team with that name. <code>getLeader()</code> returns the name of the team with more points, or <code>"Tie"</code>.</p>
+      <details><summary>Hint</summary><p>Store four fields: two names and two scores. Compare team names with <code>equals</code>.</p></details>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public class ScoreBoard {
+    private String teamA, teamB;
+    private int scoreA, scoreB;
+
+    public ScoreBoard(String a, String b) {
+        teamA = a;
+        teamB = b;
+    }
+    public void addPoints(String team, int pts) {
+        if (team.equals(teamA)) {
+            scoreA += pts;
+        } else if (team.equals(teamB)) {
+            scoreB += pts;
+        }
+    }
+    public String getLeader() {
+        if (scoreA > scoreB) return teamA;
+        if (scoreB > scoreA) return teamB;
+        return "Tie";
+    }
+}
+</script></details></div>
+    <div class="pq"><h5>4. Trace references <span class="diff m">Medium</span></h5><p>Using the <code>Box</code> class from the step-through above, what is printed?</p>
+<script type="text/x-java">
+Box p = new Box(1);
+Box q = p;
+q.grow();
+Box r = q.bigger();
+r.grow();
+System.out.println(p.getSize() + " " + r.getSize());
+</script>
+      <details><summary>Solution</summary><p><code>p</code> and <code>q</code> are the same Box, so <code>grow()</code> makes its size 2. <code>bigger()</code> returns a <b>new</b> Box of size 3, which <code>r.grow()</code> makes 4. Output: <b>2 4</b>. (Assume <code>getSize()</code> returns <code>size</code>.)</p></details></div>
+  </div>
+  <div class="lvl" id="ctors-q"><span class="n">?</span><div><h3>Check yourself</h3><p>Predict before you click</p></div></div>
+  <div class="qz" data-quiz="ctors"></div>
+  <p class="hint-r" style="margin-top:14px"><b>Want a lot more practice on this unit?</b> <a href="#bank3">Open the Unit 3 question bank (60 questions, practice or exam mode) &rarr;</a></p>
+</section>

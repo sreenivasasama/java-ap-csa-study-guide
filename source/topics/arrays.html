@@ -1,0 +1,284 @@
+<section class="tab" data-tab="arrays" style="--c:var(--arr)">
+  <div class="sec-head"><span class="chip-l">Data structures</span><h2>Arrays</h2></div>
+  <p class="apnote ap"><b>On the AP exam:</b> Unit 4, Data Collections, the most heavily weighted unit (30–40% of the exam).</p>
+  <div class="def">
+    <div class="dl">Definition</div>
+    <p class="formal blur">An <b>array</b> is a fixed-size, ordered collection of values of the <b>same type</b>, stored side by side in memory and accessed by an integer <b>index</b> from <code>0</code> to <code>length − 1</code>. In Java an array is an <b>object</b>: the variable holds a reference to it, and its length is fixed when it is created.</p>
+    <div class="dl">In plain words</div>
+    <p class="plain blur">A row of numbered lockers, all built at once. You can change what's inside any locker, but you can't add or remove lockers.</p>
+    <div class="kw"><code>int[]</code><code>new int[5]</code><code>{4, 8, 15}</code><code>a.length</code><code>a[i]</code><code>traversal</code><code>for-each</code><code>ArrayIndexOutOfBoundsException</code></div>
+    <p class="hint-r">Recall mode is on. Say the definition, then click the blurred text to check.</p>
+  </div>
+  <div class="road">
+    <div class="goals"><h4>By the end you can</h4><ul><li>Create arrays both ways and predict their default values</li><li>Trace and write the standard array algorithms</li><li>Explain aliasing vs copying, and arrays of objects</li><li>Compare linear and binary search using Big-O</li><li>Trace selection sort and insertion sort</li></ul></div>
+    <div class="steps"><span class="time">About 15 minutes</span></div>
+  </div>
+
+  <div class="lvl" id="arrays-l1"><span class="n">1</span><div><h3>Basics: numbered lockers</h3><p>Create, read, write, and fall off the end</p></div></div>
+  <div class="grid2">
+    <div class="card"><h5>Four rules</h5><ol><li>Every element has the <b>same type</b></li><li>The length is <b>fixed</b> at creation</li><li>Indexes run from <b>0</b> to <b><code>a.length − 1</code></b></li><li><code>a.length</code> is a field: <b>no parentheses</b></li></ol></div>
+    <div class="card"><h5>Two ways to create one</h5><ul><li><code>int[] a = new int[5];</code> gives 5 slots, all set to the default (<code>0</code>)</li><li><code>int[] a = {4, 8, 15};</code> creates and fills in one step (an initializer list)</li></ul></div>
+  </div>
+  <h4 class="sub">Try it: array playground</h4>
+  <p class="lead">Create arrays of different types to see the defaults. Then read and write slots, and try an index that doesn't exist.</p>
+  <div class="lab">
+    <div class="row">
+      <label class="fld">type<select id="apType"><option>int</option><option>double</option><option>boolean</option><option>String</option></select></label>
+      <label class="fld">size<input id="apSize" type="number" value="5" min="0" max="12" style="width:70px"></label>
+      <button class="btn" id="apNew" type="button">new type[size]</button>
+      <button class="btn ghost" id="apInit" type="button">{4, 8, 15, 16, 23, 42}</button>
+    </div>
+    <div class="t-vis"><div id="apCells"></div><div class="lbl" style="margin-top:8px">a.length = <span id="apLen" style="color:var(--c)"></span></div></div>
+    <div class="row">
+      <label class="fld">index i<input id="apIdx" type="number" value="5" style="width:70px"></label>
+      <label class="fld">value<input id="apVal" value="99" size="8"></label>
+      <button class="btn" id="apSet" type="button">a[i] = value</button>
+      <button class="btn ghost" id="apGet" type="button">print a[i]</button>
+    </div>
+    <div class="code nonum" id="apLine"></div>
+    <div class="msg" id="apMsg"></div>
+  </div>
+  <h4 class="sub">Two ways to walk an array</h4>
+  <div class="grid2" style="margin-top:0">
+<script type="text/x-java" data-title="Indexed for loop: can read AND change">
+for (int i = 0; i < a.length; i++) {
+    a[i] = a[i] * 2;     // you know the position
+}
+</script>
+<script type="text/x-java" data-title="Enhanced for (for-each): read only">
+int sum = 0;
+for (int x : a) {        // "for each int x in a"
+    sum += x;            // x is a COPY of the element
+}
+</script>
+  </div>
+
+  <div class="lvl" id="arrays-l2"><span class="n">2</span><div><h3>Going deeper: the standard algorithms</h3><p>Patterns that appear on almost every AP exam</p></div></div>
+  <h4 class="sub">Try it: trace the algorithms</h4>
+  <p class="lead">Pick one, predict the result, then press <b>Step</b> and watch the pointers move. Type your own numbers to test edge cases, such as all negatives or a single repeated value.</p>
+  <div id="trArr"></div>
+  <h4 class="sub">Five patterns behind almost every array question</h4>
+  <div class="scroll-x"><table class="cmp">
+    <tr><th>Pattern</th><th>The idea</th><th>Used for</th></tr>
+    <tr><td>Accumulator</td><td>Start a variable at 0 and add each element</td><td>sum, average, count matches</td></tr>
+    <tr><td>Best so far</td><td>Start at <code>a[0]</code>; replace when you find better</td><td>max, min, longest word</td></tr>
+    <tr><td>Swap with temp</td><td>Save one value, overwrite, restore</td><td>reversing, sorting</td></tr>
+    <tr><td>Shift</td><td>Copy each neighbour over; save the one that falls off</td><td>rotate, insert, delete</td></tr>
+    <tr><td>All pairs</td><td>Nested loop with <code>j</code> starting at <code>i + 1</code></td><td>duplicates, closest pair</td></tr>
+  </table></div>
+<script type="text/x-java" data-title="The for-each trap" data-out="[1, 2, 3]">
+int[] a = {1, 2, 3};
+for (int x : a) {
+    x = 0;       // changes the copy x, not the array
+}
+System.out.println(Arrays.toString(a));
+</script>
+  <h4 class="sub">Copying, aliasing and arrays of objects</h4>
+  <p class="lead">Arrays are objects, so the same reference rules from Stack &amp; heap apply. Step through.</p>
+  <div id="stepArr"></div>
+<script type="text/x-java" data-title="Printing an array" data-out="[I@1b6d3586
+[4, 8, 15]">
+int[] a = {4, 8, 15};
+System.out.println(a);                    // the type code [I, @, a hash: not the values
+System.out.println(Arrays.toString(a));   // handy for debugging (not on the AP exam)
+</script>
+
+  <div class="lvl" id="arrays-l3"><span class="n">3</span><div><h3>Under the hood: memory, Big-O, searching, sorting</h3><p>The first ideas of a college data structures course</p></div></div>
+  <div class="grid2">
+    <div class="card"><h5>Why <code>a[i]</code> is instant</h5><p>The elements sit side by side. To find <code>a[i]</code>, the JVM computes <i>start address + i × element size</i> (4 bytes for an <code>int</code>): one multiply and one add, however long the array is. That's also why indexes start at 0: the first element is 0 steps from the start.</p></div>
+    <div class="card"><h5>Why the size is fixed</h5><p>The memory right after an array may already belong to another object, so it can't grow in place. To "grow", you create a bigger array and copy everything over. <code>ArrayList</code> does exactly that for you behind the scenes (coming in Collections).</p></div>
+  </div>
+  <h4 class="sub">Big-O: how work grows with size</h4>
+  <div class="scroll-x"><table class="cmp">
+    <tr><th>Operation</th><th>Steps for n elements</th><th>Big-O</th></tr>
+    <tr><td>Read or write <code>a[i]</code></td><td>1</td><td>O(1), constant</td></tr>
+    <tr><td>Linear search</td><td>up to n</td><td>O(n), linear</td></tr>
+    <tr><td>Binary search (array must be sorted)</td><td>about log₂ n</td><td>O(log n)</td></tr>
+    <tr><td>Insert in the middle (shift the rest)</td><td>up to n</td><td>O(n)</td></tr>
+    <tr><td>Check all pairs; selection and insertion sort</td><td>up to n(n−1)/2</td><td>O(n²), quadratic</td></tr>
+  </table></div>
+  <div class="think"><b class="t">Feel the difference</b><p>For a million sorted elements, linear search may need 1,000,000 checks. Binary search needs about 20, because each check throws away half of what's left (2²⁰ ≈ 1,000,000).</p></div>
+  <h4 class="sub">Try it: linear vs binary search race</h4>
+  <div class="lab">
+    <div class="row"><label class="fld">search for<input id="raceT" type="number" value="59" style="width:90px"></label><button class="btn" id="raceGo" type="button">Start the race</button></div>
+    <div class="race">
+      <div><h6>Linear search: check each element in order <span id="raceLc">0 checks</span></h6><div id="raceLin"></div></div>
+      <div><h6>Binary search: check the middle, discard half <span id="raceBc">0 checks</span></h6><div id="raceBin"></div></div>
+    </div>
+    <div class="msg" id="raceOut">The array is sorted: 2, 5, 8, ... 71. Try a number that isn't there, like 60.</div>
+  </div>
+<script type="text/x-java" data-title="Binary search">
+int lo = 0, hi = a.length - 1;
+while (lo <= hi) {
+    int mid = (lo + hi) / 2;
+    if (a[mid] == target) return mid;          // found it
+    else if (a[mid] < target) lo = mid + 1;    // target is in the right half
+    else hi = mid - 1;                         // target is in the left half
+}
+return -1;                                     // not found
+</script>
+  <h4 class="sub">Try it: selection sort and insertion sort</h4>
+  <div class="legend"><span><i style="background:var(--pol)"></i>being compared</span><span><i style="background:var(--abs)"></i>smallest so far / key being placed</span><span><i style="background:var(--good)"></i>in sorted position</span></div>
+  <div id="trSort" style="margin-top:10px"></div>
+  <div class="think"><b class="t">Compare them</b><p>Selection sort always makes n(n−1)/2 comparisons, even on an already sorted array. Insertion sort is fast on nearly sorted data: try input <code>1, 2, 3, 5, 4, 6, 7</code>. Both are O(n²). Java's own <code>Arrays.sort</code> uses faster O(n log n) methods (Dual-Pivot Quicksort for primitives, TimSort for objects), which you'll study in college.</p></div>
+  <!--more-->
+  <div class="lvl" id="arrays-m"><span class="n">+</span><div><h3>Master it: more examples and practice</h3><p>Quick reference, worked examples, common fixes and extra problems</p></div></div>
+  <h4 class="sub">Six array patterns to know cold</h4>
+  <div class="scroll-x"><table class="cmp">
+<tr><th>Task</th><th>Start with</th><th>Inside the loop</th></tr>
+<tr><td>Sum or average</td><td><code>sum = 0</code></td><td><code>sum += a[i];</code></td></tr>
+<tr><td>Largest</td><td><code>best = a[0]</code></td><td><code>if (a[i] &gt; best) best = a[i];</code></td></tr>
+<tr><td>Count matches</td><td><code>count = 0</code></td><td><code>if (test) count++;</code></td></tr>
+<tr><td>Search</td><td>nothing</td><td><code>if (a[i] == key) return i;</code> then <code>return -1;</code> after</td></tr>
+<tr><td>All satisfy?</td><td>nothing</td><td><code>if (!test) return false;</code> then <code>return true;</code> after</td></tr>
+<tr><td>Compare neighbours</td><td><code>i = 1</code></td><td>use <code>a[i - 1]</code> and <code>a[i]</code></td></tr>
+</table></div>
+  <h4 class="sub">Worked examples</h4>
+  <p class="lead">Cover the output box, predict it, then check.</p>
+<script type="text/x-java" data-title="Shift every element one place left" data-out="5 7 9 3 ">
+int[] a = {3, 5, 7, 9};
+int first = a[0];
+for (int i = 0; i < a.length - 1; i++) {
+    a[i] = a[i + 1];
+}
+a[a.length - 1] = first;
+for (int v : a) System.out.print(v + " ");
+</script>
+  <p class="lead">Save the first value before it is overwritten. The loop stops at length - 2 because it reads i + 1.</p>
+<script type="text/x-java" data-title="for-each gives you a copy of each value" data-out="6">
+int[] a = {1, 2, 3};
+for (int v : a) {
+    v = v * 10;
+}
+System.out.println(a[0] + a[1] + a[2]);
+</script>
+  <p class="lead">Changing v changes only the copy. To modify an array, use an index loop.</p>
+<script type="text/x-java" data-title="Longest run of equal neighbours" data-out="3">
+int[] a = {4, 4, 2, 2, 2, 7};
+int best = 1;
+int run = 1;
+for (int i = 1; i < a.length; i++) {
+    if (a[i] == a[i - 1]) {
+        run++;
+    } else {
+        run = 1;
+    }
+    best = Math.max(best, run);
+}
+System.out.println(best);
+</script>
+  <p class="lead">Keep two values: the run you are in and the best run so far.</p>
+  <h4 class="sub">Common mistakes and their fixes</h4>
+  <div class="grid2" style="margin-top:0">
+<div><script type="text/x-java" data-title="Mistake" data-tone="bad">
+for (int i = 0; i <= a.length; i++)   // one step too far
+</script></div>
+<div><script type="text/x-java" data-title="Fix" data-tone="good">
+for (int i = 0; i < a.length; i++)
+</script></div>
+  </div>
+  <p class="lead">Indexes run from 0 to length - 1. Using &lt;= throws ArrayIndexOutOfBoundsException.</p>
+  <div class="grid2" style="margin-top:0">
+<div><script type="text/x-java" data-title="Mistake" data-tone="bad">
+int max = 0;                          // wrong if all values are negative
+</script></div>
+<div><script type="text/x-java" data-title="Fix" data-tone="good">
+int max = a[0];
+</script></div>
+  </div>
+  <p class="lead">Start from a value that is really in the array.</p>
+  <h4 class="sub">Extra practice problems</h4>
+  <div class="prac">
+    <div class="pq"><h5>Is it sorted? <span class="diff e">Easy</span></h5><p>Write <code>public static boolean isSorted(int[] a)</code> for non-decreasing order.</p>
+      <details><summary>Hint</summary><p>Look for one bad neighbouring pair.</p></details>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static boolean isSorted(int[] a) {
+    for (int i = 1; i < a.length; i++) {
+        if (a[i] < a[i - 1]) {
+            return false;
+        }
+    }
+    return true;
+}
+</script></details></div>
+    <div class="pq"><h5>Reverse in place <span class="diff m">Medium</span></h5><p>Write <code>public static void reverse(int[] a)</code> without creating a second array.</p>
+      <details><summary>Hint</summary><p>Swap from both ends and stop in the middle.</p></details>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static void reverse(int[] a) {
+    for (int i = 0; i < a.length / 2; i++) {
+        int temp = a[i];
+        a[i] = a[a.length - 1 - i];
+        a[a.length - 1 - i] = temp;
+    }
+}
+</script></details></div>
+  </div>
+<!--/more-->
+  <h4 class="sub">Exam traps</h4>
+  <ul class="traps">
+    <li>The last index is <code>a.length − 1</code>. <code>a[a.length]</code> throws <code>ArrayIndexOutOfBoundsException</code>.</li>
+    <li><code>a.length</code> has no parentheses; <code>s.length()</code> does.</li>
+    <li>For-each can't change elements and doesn't give you the index.</li>
+    <li><code>int[] b = a;</code> does not copy the array. Both names share one array.</li>
+    <li><code>new Dog[3]</code> creates zero Dogs: three <code>null</code> slots.</li>
+    <li>Start max/min at <code>a[0]</code>, not 0, or all-negative arrays give the wrong answer.</li>
+    <li><code>sum / a.length</code> with ints truncates. Cast: <code>(double) sum / a.length</code>.</li>
+  </ul>
+  <div class="lvl" id="arrays-p"><span class="n">✎</span><div><h3>Practice problems</h3><p>Write the code on paper or in an editor first, then open the solution</p></div></div>
+  <div class="prac">
+    <div class="pq"><h5>1. Count above a threshold <span class="diff e">Easy</span></h5><p>Write <code>countAbove(int[] a, int t)</code>, which returns how many elements are greater than <code>t</code>.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static int countAbove(int[] a, int t) {
+    int count = 0;
+    for (int x : a) {
+        if (x > t) {
+            count++;
+        }
+    }
+    return count;
+}
+</script></details></div>
+    <div class="pq"><h5>2. Index of the smallest <span class="diff e">Easy</span></h5><p>Write <code>indexOfMin(int[] a)</code> for a non-empty array. If there are ties, return the first index.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static int indexOfMin(int[] a) {
+    int best = 0;
+    for (int i = 1; i < a.length; i++) {
+        if (a[i] < a[best]) {
+            best = i;
+        }
+    }
+    return best;
+}
+</script></details></div>
+    <div class="pq"><h5>3. Is it sorted? <span class="diff m">Medium</span></h5><p>Write <code>isSorted(int[] a)</code>: true if every element is less than or equal to the next.</p>
+      <details><summary>Solution</summary>
+<script type="text/x-java">
+public static boolean isSorted(int[] a) {
+    for (int i = 0; i < a.length - 1; i++) {    // - 1: we compare with i + 1
+        if (a[i] > a[i + 1]) {
+            return false;
+        }
+    }
+    return true;
+}
+</script></details></div>
+    <div class="pq"><h5>4. Rotate right <span class="diff m">Medium</span></h5><p>Write <code>rotateRight(int[] a)</code> so <code>{1, 2, 3, 4}</code> becomes <code>{4, 1, 2, 3}</code>, without creating a second array.</p>
+      <details><summary>Hint</summary><p>Save the last element. Shift from the right end toward the left.</p></details><details><summary>Solution</summary>
+<script type="text/x-java">
+public static void rotateRight(int[] a) {
+    int last = a[a.length - 1];
+    for (int i = a.length - 1; i > 0; i--) {    // go backwards so nothing is overwritten too early
+        a[i] = a[i - 1];
+    }
+    a[0] = last;
+}
+</script></details></div>
+  </div>
+  <div class="lvl" id="arrays-q"><span class="n">?</span><div><h3>Check yourself</h3><p>Predict before you click</p></div></div>
+  <div class="qz" data-quiz="arrays"></div>
+  <p class="hint-r" style="margin-top:14px"><b>Want a lot more practice on this unit?</b> <a href="#bank4">Open the Unit 4 question bank (72 questions, practice or exam mode)</a></p>
+</section>

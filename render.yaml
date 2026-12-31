@@ -1,0 +1,7 @@
+# Render Blueprint: hosts the built single-file site as a free static site
+services:
+  - type: web
+    name: java-apcsa-study-guide
+    runtime: static
+    buildCommand: echo "already built"
+    staticPublishPath: ./dist

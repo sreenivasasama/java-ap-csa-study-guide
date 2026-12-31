@@ -1,0 +1,24 @@
+<section class="tab" data-tab="bank4" style="--c:var(--arr)">
+  <div class="sec-head"><span class="chip-l">AP Unit 4 &middot; Question bank</span><h2>Unit 4 question bank</h2></div>
+  <p class="apnote ap"><b>Why this one matters:</b> Unit 4 is Data Collections, 30&ndash;40% of the multiple-choice section, and two of the four free-response questions (ArrayList data analysis and 2D array). It covers arrays, ArrayList, 2D arrays, reading files, searching and sorting, and recursion. Work through sets of 10 and read every explanation, especially for the questions you miss.</p>
+  <div class="b3how">
+    <div><b>Practice mode</b><br>Each answer shows as soon as you click. Use it while you are learning a topic.</div>
+    <div><b>Exam mode</b><br>Answer the whole set first. Nothing is revealed until you press <i>Check my answers</i>.</div>
+    <div><b>Show answer</b><br>Stuck? Reveal it without guessing. It will not count as correct.</div>
+  </div>
+  <div id="b4"></div>
+  <div class="lvl"><span class="n">&#9733;</span><div><h3>Unit 4 traps worth memorising</h3><p>Where most points are lost</p></div></div>
+  <ul class="checklist">
+    <li><b>Off by one.</b> Loop with <code>i &lt; a.length</code>, never <code>&lt;=</code>. The last index is <code>length - 1</code>.</li>
+    <li><b>Three ways to count.</b> <code>array.length</code>, <code>string.length()</code>, <code>list.size()</code>.</li>
+    <li><b><code>remove(int)</code> removes by index.</b> On an <code>ArrayList&lt;Integer&gt;</code>, <code>list.remove(1)</code> removes the item at index 1, not the value 1.</li>
+    <li><b>Removing while counting up skips items.</b> Loop backwards, or only add 1 to <code>i</code> when you did not remove.</li>
+    <li><b>Enhanced for loops</b> cannot change primitive elements, and must not add or remove items from the list they walk.</li>
+    <li><b>Arrays are references.</b> <code>b = a</code> shares one array. A row of a 2D array is an array too.</li>
+    <li><b>Rows first.</b> <code>m[row][column]</code>. Rows are <code>m.length</code>, columns are <code>m[0].length</code>.</li>
+    <li><b>Binary search</b> needs sorted data and the test <code>lo &lt;= hi</code>.</li>
+    <li><b>Averages.</b> <code>sum / count</code> with two ints is integer division. Cast one side to <code>double</code>.</li>
+    <li><b>Recursion.</b> Find the base case first. Print before the call counts down, print after it counts back up.</li>
+  </ul>
+  <p class="hint-r">Unit 3 has its own bank too: open <a href="#bank3">the Unit 3 question bank</a>.</p>
+</section>
