@@ -2,6 +2,12 @@
 
 Newest entry first. Add one for every change (see [AGENTS.md](../AGENTS.md)).
 
+## 2026-12-31: README added
+
+- **Changed:** added a public README describing the study guide.
+- **Files:** `README.md`
+- **Checked:** text only, so no build or smoke test was needed.
+
 ## 2026-12-31: Project docs added
 
 - **Changed:** added agent instructions, a specification and this change log.
