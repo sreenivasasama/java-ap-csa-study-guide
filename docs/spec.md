@@ -12,6 +12,7 @@
 - Question banks for Units 1–4, an FRQ lab, tips and a mixed revision quiz.
 - Three timed practice exams (A, B, C), each with 42 multiple-choice and 4 free-response questions.
 - Recall mode (blurs definitions) and progress ticks.
+- Light and dark themes with a button at the top right. The device setting applies until the button is used.
 - Progress and exam answers are saved in the browser's `localStorage` (keys start with `oop-`). Nothing is sent to a server.
 - Fonts load from Google Fonts, so offline the page falls back to system fonts.
 
@@ -54,6 +55,7 @@ The build does **not** check the hand-written answers in `source/` (exam A, the 
 
 - In `tools/content`, the **first** quiz or exam option is the correct one. The build shuffles them.
 - Java snippets: class members first, then `// in main:`, then statements. Without the marker, the whole snippet is the body of `main`.
+- Colours are CSS variables in `source/css/site.css`, set once for light and again for dark. Use a variable for any new colour. The theme script is in the head of `source/index.html`.
 - Java code in HTML goes in `<script type="text/x-java">` tags.
 - To add a topic: add an entry to `REG` in `app.js`, then create `source/topics/<id>.html` and, if the entry has `js:1`, `source/js/<id>.js`.
 - Cache version: `VER` in `app.js` and the `?v=` values in `source/index.html`. Raise them together if browsers keep serving old files.

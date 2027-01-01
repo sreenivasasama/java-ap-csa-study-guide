@@ -9,8 +9,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* Plan: reading-room study guide. Cream paper, linen cards, oat sidebar, taupe rules. Each concept owns one muted colour; code sits on oat paper and program output sits on espresso ink. Light only. */
-:root{--bg:#f6f1e7;--surface:#fcfaf5;--oat:#ede4d3;--ink:#2d2620;--muted:#6b5f50;--line:#d6cbb8;--acc:#6f5e4c;--cls:#3f6480;--enc:#4a7550;--inh:#70508a;--pol:#8f5a17;--abs:#8e4559;--str:#7a5530;--arr:#2f6f6b;--grd:#4f5fa0;--code:#efe6d4;--codeink:#2d2620;--console:#352c24;--consoleink:#e8dcc4;--r1:#3f6480;--r2:#8f5a17;--r3:#4a7550;--r4:#8e4559;--r5:#70508a;--r6:#67742f;--bad:#a2402f;--good:#3f7a45;--on:#fffdf8;--disp:'Schibsted Grotesk','Bricolage Grotesque',system-ui,sans-serif;--body:'Figtree',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;color-scheme:light}
+/* Plan: reading-room study guide. Cream paper, linen cards, oat sidebar, taupe rules. Each concept owns one muted colour; code sits on oat paper and program output sits on espresso ink. Light by default; the dark theme below overrides the colour variables. */
+:root{--bg:#f6f1e7;--surface:#fcfaf5;--oat:#ede4d3;--ink:#2d2620;--muted:#6b5f50;--line:#d6cbb8;--acc:#6f5e4c;--cls:#3f6480;--enc:#4a7550;--inh:#70508a;--pol:#8f5a17;--abs:#8e4559;--str:#7a5530;--arr:#2f6f6b;--grd:#4f5fa0;--code:#efe6d4;--codeink:#2d2620;--console:#352c24;--consoleink:#e8dcc4;--r1:#3f6480;--r2:#8f5a17;--r3:#4a7550;--r4:#8e4559;--r5:#70508a;--r6:#67742f;--bad:#a2402f;--good:#3f7a45;--on:#fffdf8;--disp:'Schibsted Grotesk','Bricolage Grotesque',system-ui,sans-serif;--body:'Figtree',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;--side-ink:#52473b;--lead:#4a4036;--dot:#b9ac96;--lineno:#a29579;--sk:#7a4e8c;--st:#2a6580;--ss:#456c30;--sc:#766956;--sn:#8f520e;--sa:#9e4560;--outlabel:#a89b87;--shade:rgba(45,38,32,.4);color-scheme:light}
+/* Dark theme: same roles, blue-slate, like a code editor at night. Screen only, so printing stays light. */
+@media screen{:root[data-theme="dark"]{--bg:#121725;--surface:#1a2133;--oat:#0f1320;--ink:#e6ebf7;--muted:#9aa6c4;--line:#2d3752;--acc:#93aaff;--cls:#62b6ff;--enc:#5fd39a;--inh:#b99cff;--pol:#f5cb5c;--abs:#ff8fc7;--str:#ff9e7d;--arr:#48d6d2;--grd:#93aaff;--code:#0c101b;--codeink:#dfe6f5;--console:#080b13;--consoleink:#d5def2;--r1:#62b6ff;--r2:#f5cb5c;--r3:#5fd39a;--r4:#ff8fc7;--r5:#b99cff;--r6:#b5dc5a;--bad:#ff7a85;--good:#5fd39a;--on:#0f1320;--side-ink:#c3cce3;--lead:#bcc6df;--dot:#4a5679;--lineno:#5b688c;--outlabel:#7f8bab;--sk:#c4a1ff;--st:#5fd0e8;--ss:#9ddc8a;--sc:#7c89ab;--sn:#ffb37a;--sa:#ff8fc7;--shade:rgba(3,5,12,.6);color-scheme:dark}
+:root[data-theme="dark"],:root[data-theme="dark"] .side{scrollbar-color:#3a4566 var(--bg)}}
 
 
 *{box-sizing:border-box}
@@ -44,8 +47,8 @@ main{min-width:0;max-width:1080px;width:100%;padding:24px 28px 80px}
  .shell{display:block}
  .menu{display:inline-block}
  .side{position:fixed;z-index:30;top:54px;left:0;bottom:auto;height:calc(100vh - 54px);align-self:auto;width:min(300px,86vw);background:var(--oat);transform:translateX(-102%);transition:transform .2s}
- body.menu-open .side{transform:none;box-shadow:6px 0 24px rgba(45,38,32,.22)}
- body.menu-open .scrim{display:block;position:fixed;inset:var(--hh) 0 0 0;z-index:25;background:rgba(45,38,32,.4)}
+ body.menu-open .side{transform:none;box-shadow:6px 0 24px var(--shade)}
+ body.menu-open .scrim{display:block;position:fixed;inset:var(--hh) 0 0 0;z-index:25;background:var(--shade)}
  main{padding:20px 14px 80px}
  .brand small,.prog{display:none}
  .top-in{flex-wrap:nowrap;gap:8px}
@@ -102,22 +105,22 @@ h4.sub::before{content:"";width:5px;height:20px;border-radius:3px;background:var
 .fld input,.fld select{font:500 15px var(--mono);padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0}
 .btn{background:var(--c);color:var(--on);border:0;border-radius:9px;padding:9px 14px;font-weight:700;font-size:14px}
 .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
-.btn.warn{background:var(--bad);color:#fff}
+.btn.warn{background:var(--bad);color:var(--on)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .btn:active{transform:translateY(1px)}
 /* code */
 .code{background:var(--code);color:var(--codeink);border:1px solid var(--line);border-radius:8px;padding:10px 0;font:13.5px/1.6 var(--mono);overflow-x:auto}
 .code .ln{display:flex;padding:0 14px 0 0;border-left:3px solid transparent;min-width:max-content}
 .code .ln.on{background:color-mix(in srgb,var(--c,#8f5a17) 16%,transparent);border-left-color:var(--c,#8f5a17)}
-.code .no{width:34px;text-align:right;padding-right:12px;color:#a29579;user-select:none;flex:none}
+.code .no{width:34px;text-align:right;padding-right:12px;color:var(--lineno);user-select:none;flex:none}
 .code .tx{white-space:pre}
-.code i{font-style:normal}.code .k{color:#7a4e8c;font-weight:600}.code .t{color:#2a6580}.code .s{color:#456c30}.code .c{color:#766956;font-style:italic}.code .n{color:#8f520e}.code .a{color:#9e4560}
+.code i{font-style:normal}.code .k{color:var(--sk);font-weight:600}.code .t{color:var(--st)}.code .s{color:var(--ss)}.code .c{color:var(--sc);font-style:italic}.code .n{color:var(--sn)}.code .a{color:var(--sa)}
 .code.nonum .no{display:none}.code.nonum .ln{padding-left:14px}
 .cblock{margin:10px 0;min-width:0}
 .cblock .ct{font:700 12px var(--body);color:var(--muted);margin-bottom:5px;display:flex;gap:8px;align-items:center}
 .cblock .ct.bad{color:var(--bad)}.cblock .ct.good{color:var(--good)}
 .cblock .out{background:var(--console);color:var(--consoleink);font:13px/1.5 var(--mono);padding:8px 14px;border-radius:0 0 8px 8px;white-space:pre-wrap}
-.cblock .out::before{content:"Output";display:block;color:#a89b87;font-size:12.5px;margin-bottom:2px}
+.cblock .out::before{content:"Output";display:block;color:var(--outlabel);font-size:12.5px;margin-bottom:2px}
 .cblock .out.err{color:#f0a79a}.cblock .out.err::before{content:"Error"}
 .cblock.has-out .code{border-radius:8px 8px 0 0;border-bottom:0}
 .msg{border-radius:10px;padding:10px 12px;font-size:14px;border:1.5px solid var(--line);background:var(--bg)}
@@ -347,7 +350,7 @@ tr.inh td:first-child code{opacity:.7}
 .exsteps div{padding:6px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
 .exsteps div.last{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--surface))}
 .exsteps i{font-style:normal}
-.exsteps .k{color:#7a4e8c}.exsteps .t{color:#2a6580}.exsteps .s{color:#456c30}.exsteps .n{color:#8f520e}.exsteps .c{color:var(--muted)}
+.exsteps .k{color:var(--sk)}.exsteps .t{color:var(--st)}.exsteps .s{color:var(--ss)}.exsteps .n{color:var(--sn)}.exsteps .c{color:var(--muted)}
 .anat{display:flex;flex-wrap:wrap;gap:6px;font:600 17px var(--mono)}
 .anat button{border:2px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 10px;font:inherit}
 .anat button[aria-pressed="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,var(--surface))}
@@ -408,15 +411,15 @@ h1,h2,h3,h4{letter-spacing:-.015em}
 .tbtn:hover{border-color:var(--acc)}
 #nav .ng{font:700 14px var(--disp);letter-spacing:0;margin:22px 0 6px;padding:14px 10px 0;border-top:1px solid var(--line)}
 #nav .ng:first-child{border-top:0;padding-top:0;margin-top:2px}
-#nav a{font-size:15px;color:#52473b;border-left:0;padding:8px 10px 8px 12px;position:relative}
+#nav a{font-size:15px;color:var(--side-ink);border-left:0;padding:8px 10px 8px 12px;position:relative}
 #nav a:hover{background:color-mix(in srgb,var(--surface) 70%,transparent);color:var(--ink)}
 #nav a.cur{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 #nav a.cur::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:var(--c)}
-#nav a .dot{border-color:#b9ac96}
+#nav a .dot{border-color:var(--dot)}
 .chip-l{border:0;padding:0;color:var(--muted);font-size:14px;font-weight:600}
 .chip-l::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:9px;vertical-align:-1px}
 main{padding-top:30px}
-.lead{font-size:18px;color:#4a4036}
+.lead{font-size:18px;color:var(--lead)}
 .apnote{border-radius:10px}
 main a{color:var(--cls);text-underline-offset:3px;text-decoration-thickness:1px}
 main a:hover{text-decoration-thickness:2px}
@@ -485,7 +488,8 @@ main a:hover{text-decoration-thickness:2px}
 #exA .exrub{list-style:none;padding:0}#exA .exrub li{margin:6px 0}#exA .exrub label{display:flex;gap:8px;align-items:flex-start}
 @media(max-width:900px){#exA .exlay{grid-template-columns:1fr}#exA .exside{position:static}#exA .exgrid{grid-template-columns:repeat(10,1fr)}#exA .exres{grid-template-columns:1fr}#exA .exbar{top:56px}}
 @media(max-width:600px){#exA .extab{display:block;overflow-x:auto;font-size:13.5px}#exA .extab th,#exA .extab td{padding:6px 7px}#exA .exbarw{width:60px}#exA .exbar{flex-wrap:wrap}}
-@media(max-width:520px){.top-in{gap:8px;padding:8px 10px}.top-in .brand small{display:none}.top-in .prog{display:none}.top-in .sp{display:none}.top-in .tbtn{padding:5px 9px}}
+@media(max-width:520px){.top-in .tl{display:none}.top-in{gap:8px;padding:8px 10px}.top-in .brand small{display:none}.top-in .prog{display:none}.top-in .sp{display:none}.top-in .tbtn{padding:5px 9px;white-space:nowrap}}
+@media(max-width:420px){.menu .tl{display:none}.top-in{gap:6px}.top-in .brand{font-size:16px}}
 #exA .exsteps,#exA .exsteps li{font-family:var(--body);font-size:15.5px}
 
 /* two-column blocks: long code scrolls inside its column instead of widening the page */
@@ -497,15 +501,28 @@ main a:hover{text-decoration-thickness:2px}
 @media (max-width:600px){.split{display:grid;grid-template-columns:minmax(0,1fr)}.split>*{overflow-x:auto}}
 
 </style>
+<script>
+/* Theme: the saved choice, else the device setting. Runs before the page paints, so there is no light flash. */
+(()=>{const root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
+ let saved=null;try{saved=localStorage.getItem('oop-theme')}catch(e){}
+ function show(t){root.dataset.theme=t;const b=document.getElementById('themeBtn');if(!b)return;const d=t==='dark';
+  b.innerHTML=(d?'&#9728;':'&#9790;')+'<span class="tl"> '+(d?'Light':'Dark')+'</span>';b.setAttribute('aria-label','Switch to '+(d?'light':'dark')+' mode')}
+ const system=()=>mq.matches?'dark':'light';
+ show(saved||system());
+ mq.addEventListener('change',()=>{if(!saved)show(system())});
+ addEventListener('DOMContentLoaded',()=>{show(root.dataset.theme);
+  document.getElementById('themeBtn').addEventListener('click',()=>{saved=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('oop-theme',saved)}catch(e){}show(saved)})})})();
+</script>
 </head>
 <body>
 <header class="top">
   <div class="top-in">
-    <button class="tbtn menu" id="menuBtn" aria-controls="side" aria-expanded="false" aria-label="Open topic menu">&#9776; Topics</button>
+    <button class="tbtn menu" id="menuBtn" aria-controls="side" aria-expanded="false" aria-label="Open topic menu">&#9776;<span class="tl"> Topics</span></button>
     <div class="brand">Java, visualized<small>AP CS A and OOP</small></div>
     <div class="sp"></div>
     <span class="prog" id="prog"></span>
     <button class="tbtn" id="recallBtn" aria-pressed="false" title="Blurs each definition so you can say it from memory first">Recall mode</button>
+    <button class="tbtn" id="themeBtn" type="button"></button>
   </div>
 </header>
 <div class="shell">
@@ -5035,7 +5052,7 @@ const TQ={},CARDS=[],QZ=[];
 </script>
 <script>
 /* App shell: loads each topic's page and script separately, so a problem in one topic can't break the others. */
-const VER='12';
+const VER='14';
 const REG=[
  {id:'home',name:'Start',c:'--acc'},
  {id:'basics',name:'Variables & expressions',c:'--cls',g:'AP Unit 1',study:1,js:1},

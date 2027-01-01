@@ -10,6 +10,7 @@ An interactive study guide for **AP Computer Science A**, with extra object-orie
 - **Practice:** quizzes, problems with hidden solutions, a question bank for each unit and a free-response lab.
 - **Three timed practice exams,** each with 42 multiple-choice and 4 free-response questions.
 - **Study tools:** recall mode, progress ticks, tips and a study plan.
+- **Light and dark mode:** switch with the button at the top right.
 
 ## How to use it
 

@@ -8,16 +8,29 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=12">
+<link rel="stylesheet" href="css/site.css?v=14">
+<script>
+/* Theme: the saved choice, else the device setting. Runs before the page paints, so there is no light flash. */
+(()=>{const root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
+ let saved=null;try{saved=localStorage.getItem('oop-theme')}catch(e){}
+ function show(t){root.dataset.theme=t;const b=document.getElementById('themeBtn');if(!b)return;const d=t==='dark';
+  b.innerHTML=(d?'&#9728;':'&#9790;')+'<span class="tl"> '+(d?'Light':'Dark')+'</span>';b.setAttribute('aria-label','Switch to '+(d?'light':'dark')+' mode')}
+ const system=()=>mq.matches?'dark':'light';
+ show(saved||system());
+ mq.addEventListener('change',()=>{if(!saved)show(system())});
+ addEventListener('DOMContentLoaded',()=>{show(root.dataset.theme);
+  document.getElementById('themeBtn').addEventListener('click',()=>{saved=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('oop-theme',saved)}catch(e){}show(saved)})})})();
+</script>
 </head>
 <body>
 <header class="top">
   <div class="top-in">
-    <button class="tbtn menu" id="menuBtn" aria-controls="side" aria-expanded="false" aria-label="Open topic menu">&#9776; Topics</button>
+    <button class="tbtn menu" id="menuBtn" aria-controls="side" aria-expanded="false" aria-label="Open topic menu">&#9776;<span class="tl"> Topics</span></button>
     <div class="brand">Java, visualized<small>AP CS A and OOP</small></div>
     <div class="sp"></div>
     <span class="prog" id="prog"></span>
     <button class="tbtn" id="recallBtn" aria-pressed="false" title="Blurs each definition so you can say it from memory first">Recall mode</button>
+    <button class="tbtn" id="themeBtn" type="button"></button>
   </div>
 </header>
 <div class="shell">
@@ -27,7 +40,7 @@
     <section class="tab" style="--c:var(--acc)"><div class="sec-head"><h2>Loading the study guide…</h2></div><p class="lead">This takes a second or two.</p></section>
   </main>
 </div>
-<script src="js/engine.js?v=12"></script>
-<script src="js/app.js?v=12"></script>
+<script src="js/engine.js?v=14"></script>
+<script src="js/app.js?v=14"></script>
 </body>
 </html>

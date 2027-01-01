@@ -1,5 +1,5 @@
 /* App shell: loads each topic's page and script separately, so a problem in one topic can't break the others. */
-const VER='12';
+const VER='14';
 const REG=[
  {id:'home',name:'Start',c:'--acc'},
  {id:'basics',name:'Variables & expressions',c:'--cls',g:'AP Unit 1',study:1,js:1},
